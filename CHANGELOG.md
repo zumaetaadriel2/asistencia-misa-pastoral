@@ -5,6 +5,13 @@ Todos los cambios importantes de Mi Misa PS (Asistencia Misa Pastoral) se anotan
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [2.2.0] - 2026-11-28
+
+### Seguridad
+
+- El staff se reconoce por el ID de su cuenta de Pastoral Digital y ya no por el correo: una cuenta con el correo de otra persona no recibe sus permisos, y cambiar el correo en Pastoral Digital no quita el acceso.
+- Si a una cuenta del staff se le vincula otra identidad de Pastoral Digital, deja de entrar hasta que se revise.
+
 ## [2.1.0] - 2026-11-27
 
 ### Seguridad
