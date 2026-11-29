@@ -275,6 +275,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"registro_acciones": {
+                  Row: {
+                    "accion": string,"creado_en": string,"detalle": NonNullable<Json>,"id": number,"objeto": string | null,"staff_id": number | null,"staff_nombre": string | null,"tabla": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accion": string,"creado_en"?: string,"detalle"?: NonNullable<Json>,"id"?: never,"objeto"?: string | null,"staff_id"?: number | null,"staff_nombre"?: string | null,"tabla": string
+                  }
+                  Update: {
+                    "accion"?: string,"creado_en"?: string,"detalle"?: NonNullable<Json>,"id"?: never,"objeto"?: string | null,"staff_id"?: number | null,"staff_nombre"?: string | null,"tabla"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "registro_acciones_staff_id_fkey"
+      columns: ["staff_id"]
+isOneToOne: false
+      referencedRelation: "staff"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sesiones_catequesis": {
                   Row: {
                     "comunidad_id": number,"creada_por": number | null,"creado_en": string,"fecha": string,"id": number,"titulo": string
@@ -460,7 +480,7 @@ isOneToOne: false
 { Args: { "p_comunidad_id": number,"p_fecha"?: string,"p_titulo"?: string }; Returns: number
                            },
 "dar_de_alta_staff":
-{ Args: { "p_email": string,"p_nombre": string,"p_pastoral_id": string,"p_rol": Database["public"]['Enums']["rol_staff"] }; Returns: Json
+{ Args: { "p_admin_id"?: number,"p_email": string,"p_nombre": string,"p_pastoral_id": string,"p_rol": Database["public"]['Enums']["rol_staff"] }; Returns: Json
                            },
 "domingo_de_referencia":
 { Args: { "p_fecha": string }; Returns: string

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const CORREO = "pastoral@ps.edu.pe";
-const ACTUALIZADA = "19 de noviembre de 2026";
+const ACTUALIZADA = "29 de noviembre de 2026";
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -83,6 +83,12 @@ export default function PrivacidadPage() {
           <li>
             <strong className="text-texto">Por seguridad:</strong> cuando alguien escribe un código equivocado, se guarda
             la dirección IP durante un día, para impedir que se adivinen códigos.
+          </li>
+          <li>
+            <strong className="text-texto">Registro de cambios:</strong> cuando el equipo da de alta o de baja a alguien,
+            cambia un código, una comunidad o el ciclo, justifica una falta o pasa una foto a otro alumno, se anota quién
+            lo hizo, cuándo y sobre quién (nunca el código). Sirve para aclarar reclamos y detectar cambios indebidos, y
+            solo lo ven los administradores.
           </li>
           <li>
             <strong className="text-texto">Si activas los avisos:</strong> la dirección de avisos de tu celular y sus

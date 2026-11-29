@@ -17,6 +17,7 @@ export const MENSAJES_LOGIN = {
   sinAcceso: "Todavía no tienes acceso. Pide al administrador de la pastoral que te dé de alta.",
   soloPastoral: "Solo se puede entrar con Pastoral Digital ID.",
   fallo: "No se pudo entrar con Pastoral Digital ID. Vuelve a intentarlo en unos minutos.",
+  inactividad: "Por seguridad cerramos tu sesión porque no usaste el panel en más de 14 días. Vuelve a entrar.",
 } as const;
 
 const normalizar = (texto: string) =>
@@ -28,6 +29,8 @@ const normalizar = (texto: string) =>
  * vería en el dominio de la app. Solo se reconoce cuál de nuestros mensajes es.
  */
 export function mensajeDeErrorLogin(parametros: URLSearchParams): string {
+  // Lo pone el propio panel al cerrar la sesión por inactividad (useSesionStaff)
+  if (parametros.get("sesion") === "vencida") return MENSAJES_LOGIN.inactividad;
   const error = parametros.get("error") ?? parametros.get("error_code");
   const descripcion = parametros.get("error_description");
   if (!error && !descripcion) return "";

@@ -10,6 +10,7 @@ import type { PerfilStaff } from "@/lib/staff/revision";
 import { hoyEnLima } from "@/lib/utils/timeHelpers";
 import { Boton, Campo, claseInput, Mensaje, Tarjeta, type MensajeAdmin } from "@/components/ui/base";
 import { useConfirmar } from "@/components/ui/confirmar";
+import { RegistroCambios } from "./registro-cambios";
 
 export function SeccionReportes({ perfil }: { perfil: PerfilStaff }) {
   const semanas = perfil.semana_reciente ?? 0;
@@ -114,6 +115,8 @@ export function SeccionReportes({ perfil }: { perfil: PerfilStaff }) {
           </Boton>
         </div>
       </Tarjeta>
+
+      <RegistroCambios />
 
       {dialogoConfirmar}
     </div>
