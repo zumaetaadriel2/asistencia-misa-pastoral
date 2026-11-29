@@ -103,7 +103,7 @@ Todas las cuentas van a nombre de la pastoral salvo GitHub y Vercel.
    ```
 
    El resto del staff se da de alta desde la app (Administración → Staff → «Agregar desde Pastoral Digital»), que necesita los secretos `PASTORAL_API_URL` y `PASTORAL_API_TOKEN` de la función `catequistas-pastoral`.
-5. **R2**: política CORS del bucket `asistencia-fotos` que permita `PUT` desde el dominio de producción.
+5. **R2**: política CORS del bucket `asistencia-fotos` que permita `PUT` desde el dominio de producción, y una regla de ciclo de vida (Settings → Object lifecycle rules) que borre los objetos a los 365 días: las fotos se guardan un año.
 6. **Vercel**: importar el repositorio (rama de producción `main`) con `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, y agregar el subdominio (registros TXT y CNAME en el DNS del dominio).
 7. **Avisos push** (SQL Editor): guardar en Vault la dirección de la función y una clave secreta del proyecto (Settings → API Keys), que pg_cron usa para llamarla:
 
