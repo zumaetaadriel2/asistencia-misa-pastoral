@@ -4,8 +4,8 @@ create extension if not exists pgtap with schema extensions;
 select plan(13);
 
 -- Solo la Edge Function (service_role) da de alta
-select ok(not has_function_privilege('authenticated', 'public.dar_de_alta_staff(text,text,text,public.rol_staff)', 'execute'), 'el staff no puede dar de alta directo');
-select ok(not has_function_privilege('anon', 'public.dar_de_alta_staff(text,text,text,public.rol_staff)', 'execute'), 'un alumno tampoco');
+select ok(not has_function_privilege('authenticated', 'public.dar_de_alta_staff(text,text,text,public.rol_staff,bigint)', 'execute'), 'el staff no puede dar de alta directo');
+select ok(not has_function_privilege('anon', 'public.dar_de_alta_staff(text,text,text,public.rol_staff,bigint)', 'execute'), 'un alumno tampoco');
 
 select is(
   (public.dar_de_alta_staff('user_nuevo', ' Nueva.Guia@Ejemplo.com ', ' Nueva Guía ', 'guia') ->> 'ok')::boolean, true,

@@ -206,6 +206,35 @@ export function PaginaAyuda() {
             ]}
           />
         </div>
+        <div id="celular-perdido" className="space-y-3 scroll-mt-4">
+          <Subtitulo>Si pierdes tu celular</Subtitulo>
+          <p className="text-sm text-texto-suave print:text-black">
+            En tu celular está abierto el panel, con las fotos de los alumnos. Por eso:
+          </p>
+          <Pasos
+            pasos={[
+              <>
+                <strong className="text-texto print:text-black">Avisa enseguida al administrador</strong> de la pastoral, aunque
+                creas que lo vas a encontrar.
+              </>,
+              <>
+                <strong className="text-texto print:text-black">El administrador te desactiva</strong> en Administración → Staff →
+                «Desactivar». Desde ese momento nadie puede entrar con tu cuenta, aunque la sesión siga abierta en ese celular.
+              </>,
+              <>
+                <strong className="text-texto print:text-black">Cambia tu contraseña de Pastoral Digital</strong> desde otro
+                dispositivo.
+              </>,
+              <>
+                <strong className="text-texto print:text-black">Cuando tengas celular</strong>, pide que te vuelvan a activar y entra
+                otra vez con Pastoral Digital ID.
+              </>,
+            ]}
+          />
+          <p className="text-xs text-texto-tenue print:text-black">
+            Además, si pasas 14 días sin abrir el panel, la sesión se cierra sola en ese celular y tendrás que volver a entrar.
+          </p>
+        </div>
       </Parte>
 
       <p className="text-center text-xs text-texto-tenue print:hidden">

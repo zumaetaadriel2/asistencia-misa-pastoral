@@ -5,6 +5,23 @@ Todos los cambios importantes de Mi Misa PS (Asistencia Misa Pastoral) se anotan
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [2.3.0] - 2026-11-29
+
+### Añadido
+
+- Registro de cambios en Administración → Reportes: quién dio de alta o de baja a alguien del staff o a un alumno, cambió un código, una comunidad o el ciclo, justificó una falta o pasó una foto a otro alumno, y cuándo. Solo lo ven los administradores y nunca guarda los códigos.
+- Ayuda → «Si pierdes tu celular»: qué hacer y cómo el administrador corta el acceso al instante.
+- Plan ante filtraciones de datos o fotos (`docs/respuesta-incidentes.md`): avisar, cortar el acceso, rotar claves y a quién avisar.
+
+### Seguridad
+
+- El panel cierra la sesión si no se abrió en 14 días en ese celular.
+- Dependencias sin avisos de seguridad (`npm audit`): `uuid` dentro de ExcelJS pasa a la 11.1.1.
+
+### Cambiado
+
+- La política de privacidad menciona el registro de cambios.
+
 ## [2.2.0] - 2026-11-28
 
 ### Seguridad

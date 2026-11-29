@@ -125,6 +125,8 @@ const manejador = withSupabase({ auth: "user", cors: "disabled" }, async (req, c
         p_email: persona.email,
         p_nombre: nombreCompleto(persona),
         p_rol: rol,
+        // Para que el registro de cambios diga qué administrador dio de alta
+        p_admin_id: (perfil as { id: number }).id,
       });
       if (error) throw error;
       return Response.json({ ...data, nombre: nombreCompleto(persona), email: persona.email.toLowerCase() });
