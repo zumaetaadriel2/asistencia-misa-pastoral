@@ -63,6 +63,10 @@ describe("mensajeDeErrorLogin", () => {
     expect(de("error=server_error&error_description=Solo+se+puede+entrar+con+Pastoral+Digital+ID.")).toBe(MENSAJES_LOGIN.soloPastoral);
   });
 
+  it("avisa cuando el panel cerró la sesión por inactividad", () => {
+    expect(de("sesion=vencida")).toBe(MENSAJES_LOGIN.inactividad);
+  });
+
   it("nunca muestra un texto inventado en la URL", () => {
     const falso = "Tu cuenta fue suspendida. Llama al 999 999 999";
     expect(de("error_description=" + encodeURIComponent(falso))).toBe(MENSAJES_LOGIN.fallo);

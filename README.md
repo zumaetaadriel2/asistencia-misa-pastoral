@@ -90,7 +90,19 @@ Todas las cuentas van a nombre de la pastoral salvo GitHub y Vercel.
    ```
 
 3. **Auth** (panel de Supabase): proveedor OIDC propio `pastoral-digital-id` (Pastoral Digital ID; en esa app, la redirect URI es `https://<ref-del-proyecto>.supabase.co/auth/v1/callback`), Google y correo y contraseña desactivados, hook *Before User Created* → `public.hook_antes_de_crear_usuario`, y la URL de producción en *Site URL* y *Redirect URLs* (`…/login`).
-4. **Primer administrador** (SQL Editor): `insert into public.staff (email, nombre, rol) values ('correo-de-pastoral-digital@…', 'Nombre', 'admin');`, con el mismo correo de su cuenta de Pastoral Digital ID. El resto del staff se da de alta desde la app (Administración → Staff → «Agregar desde Pastoral Digital»), que necesita los secretos `PASTORAL_API_URL` y `PASTORAL_API_TOKEN` de la función `catequistas-pastoral`.
+4. **Primer administrador** (SQL Editor). El staff se reconoce por el ID de su cuenta de Pastoral Digital, así que son dos pasos:
+
+   ```sql
+   -- 1. Con el correo de su cuenta de Pastoral Digital ID (el hook solo deja crear cuentas del staff)
+   insert into public.staff (email, nombre, rol) values ('correo-de-pastoral-digital@…', 'Nombre', 'admin');
+   -- 2. Después de que entre una vez con Pastoral Digital ID (todavía sin acceso), guardar su ID
+   update public.staff s set pastoral_id = i.provider_id
+   from auth.identities i join auth.users u on u.id = i.user_id
+   where i.provider = 'custom:pastoral-digital-id' and lower(u.email) = lower(s.email)
+     and s.email = 'correo-de-pastoral-digital@…';
+   ```
+
+   El resto del staff se da de alta desde la app (Administración → Staff → «Agregar desde Pastoral Digital»), que necesita los secretos `PASTORAL_API_URL` y `PASTORAL_API_TOKEN` de la función `catequistas-pastoral`.
 5. **R2**: política CORS del bucket `asistencia-fotos` que permita `PUT` desde el dominio de producción.
 6. **Vercel**: importar el repositorio (rama de producción `main`) con `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, y agregar el subdominio (registros TXT y CNAME en el DNS del dominio).
 7. **Avisos push** (SQL Editor): guardar en Vault la dirección de la función y una clave secreta del proyecto (Settings → API Keys), que pg_cron usa para llamarla:
@@ -101,6 +113,10 @@ Todas las cuentas van a nombre de la pastoral salvo GitHub y Vercel.
    ```
 
 8. **Secretos de GitHub Actions**: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_DB_URL` (cadena del *Session pooler*), `R2_ACCOUNT_ID`, `R2_RESPALDOS_ACCESS_KEY_ID`, `R2_RESPALDOS_SECRET_ACCESS_KEY` y `RESPALDO_CLAVE`.
+
+### Si se filtran datos o fotos
+
+Ver [docs/respuesta-incidentes.md](docs/respuesta-incidentes.md): avisar, cortar el acceso, rotar claves, revisar el registro de cambios y avisar a quien corresponde.
 
 ### Restaurar un respaldo
 
