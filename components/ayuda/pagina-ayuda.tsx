@@ -200,6 +200,10 @@ export function PaginaAyuda() {
                 "En Catequesis, crea la sesión del día y marca a cada uno: presente, tardanza, falta o justificada (con motivo).",
               ],
               [
+                "Fotos de hace más de un año",
+                "Se borran solas al año de subirlas: queda la asistencia, pero ya no la imagen.",
+              ],
+              [
                 "Cuándo se cierra la semana",
                 "El jueves a las 12:05 a. m. se cierra sola: quien no envió foto queda con falta.",
               ],

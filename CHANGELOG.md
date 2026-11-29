@@ -5,6 +5,18 @@ Todos los cambios importantes de Mi Misa PS (Asistencia Misa Pastoral) se anotan
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [2.4.0] - 2026-11-29
+
+### Cambiado
+
+- Las fotos se guardan un año: cada una se borra sola a los 365 días de subirla (regla de ciclo de vida del almacén de fotos). Se conservan la asistencia y la detección de fotos repetidas.
+- Si una foto ya no está, el panel muestra «Foto no disponible» en lugar de una imagen rota.
+- La política de privacidad y la ayuda dicen cuánto tiempo se guardan las fotos.
+
+### Añadido
+
+- Modelo de autorización para los padres (`docs/autorizacion-fotos.md`), para imprimir o pasar a un formulario.
+
 ## [2.3.0] - 2026-11-29
 
 ### Añadido

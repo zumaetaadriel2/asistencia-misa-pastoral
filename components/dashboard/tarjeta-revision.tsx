@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { accionDeTecla, leerTecla } from "@/lib/staff/atajos";
 import { formatearDiaHora } from "@/lib/utils/timeHelpers";
 import { VisorFoto } from "./visor-foto";
+import { FotoR2 } from "./foto-r2";
 
 // =============================================
 // Tipos
@@ -198,10 +199,8 @@ export function TarjetaRevision({
           className="aspect-[3/4] lg:aspect-auto lg:h-[clamp(16rem,calc(100dvh-30rem),36rem)] bg-superficie-2 relative overflow-hidden"
         >
           {urlFoto ? (
-            // URL firmada de R2 que vence en minutos: sin next/image, para que ninguna
-            // foto de menores pase por el optimizador ni quede en otra caché
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            // URL firmada de R2 que vence en minutos (ver FotoR2)
+            <FotoR2
               src={urlFoto}
               alt={`Foto de ${alumno}`}
               className="w-full h-full object-contain pointer-events-none"

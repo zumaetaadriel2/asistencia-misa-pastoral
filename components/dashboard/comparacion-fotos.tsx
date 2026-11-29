@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FotoR2 } from "./foto-r2";
 import { VisorFoto } from "./visor-foto";
 
 export interface FotoComparada {
@@ -31,9 +32,7 @@ export function ComparacionFotos({ fotos }: { fotos: FotoComparada[] }) {
           >
             <div className="aspect-[3/4] bg-superficie-2">
               {foto.url ? (
-                // URL firmada temporal de R2 (ver tarjeta-revision.tsx)
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={foto.url} alt="" className="w-full h-full object-cover" />
+                <FotoR2 src={foto.url} alt="" className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full animate-shimmer" />
               )}
