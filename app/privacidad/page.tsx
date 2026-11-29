@@ -128,8 +128,10 @@ export default function PrivacidadPage() {
 
       <Seccion titulo="Cuánto tiempo">
         <p>
-          Mientras la pastoral los necesite para su labor. Si la familia lo pide, eliminamos los datos y las fotos del
-          alumno.
+          <strong className="text-texto">Las fotos se borran solas un año después de subirlas</strong>. Se conserva
+          el registro de asistencia (si la foto se validó o no, y cuándo), pero ya no la imagen. Los demás datos se
+          guardan mientras la pastoral los necesite para su labor. Si la familia lo pide, eliminamos antes los datos y las
+          fotos del alumno.
         </p>
       </Seccion>
 

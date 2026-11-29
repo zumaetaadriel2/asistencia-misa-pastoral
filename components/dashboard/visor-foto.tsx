@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FotoR2 } from "./foto-r2";
 
 interface Props {
   /** URL firmada de R2 (vence en minutos) */
@@ -52,9 +53,8 @@ export function VisorFoto({ url, etiqueta, onCerrar }: Props) {
         onClick={(e) => e.target === e.currentTarget && cerrar()}
       >
         <div className="max-w-full max-h-[80dvh] overflow-hidden rounded-xl">
-          {/* URL firmada temporal de R2: sin next/image (ver tarjeta-revision.tsx) */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          {/* URL firmada temporal de R2 (ver FotoR2) */}
+          <FotoR2
             src={url}
             alt={etiqueta}
             onClick={alternarAcercamiento}
