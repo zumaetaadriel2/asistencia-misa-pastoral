@@ -9,15 +9,20 @@ import {
   type CatequistaPastoral,
 } from "@/lib/staff/pastoral-digital";
 import type { RolStaff } from "@/lib/staff/revision";
-import { Boton, Buscador, Cargando, Mensaje } from "@/components/ui/base";
+import { Boton, Buscador } from "@/components/ui/base";
+import { Chip, ChipSeleccion } from "@/components/ui/chip";
 import { useConfirmar } from "@/components/ui/confirmar";
+import { Aviso, ErrorCarga, EsqueletoLista, EstadoVacio } from "@/components/ui/estados-carga";
 import { Modal } from "@/components/ui/modal";
+import { Select } from "@/components/ui/select";
 
 interface Props {
   onCerrar: () => void;
   /** Avisa a la sección Staff para que recargue y muestre el resultado */
   onDadoDeAlta: (texto: string) => void;
 }
+
+type Filtro = "pendientes" | "todos";
 
 /**
  * Dar de alta al staff eligiéndolo de la lista de catequistas de Pastoral Digital (sin logística).
@@ -26,8 +31,11 @@ interface Props {
 export function ModalAltaPastoral({ onCerrar, onDadoDeAlta }: Props) {
   // undefined mientras carga
   const [lista, setLista] = useState<CatequistaPastoral[] | undefined>(undefined);
-  const [error, setError] = useState("");
+  const [errorCarga, setErrorCarga] = useState("");
+  const [errorAlta, setErrorAlta] = useState("");
+  const [cargas, setCargas] = useState(0);
   const [busqueda, setBusqueda] = useState("");
+  const [filtro, setFiltro] = useState<Filtro>("pendientes");
   const [roles, setRoles] = useState<Record<string, RolStaff>>({});
   const [ocupado, setOcupado] = useState<string | null>(null);
   const { confirmar, dialogoConfirmar } = useConfirmar();
@@ -39,12 +47,17 @@ export function ModalAltaPastoral({ onCerrar, onDadoDeAlta }: Props) {
         if (!cancelado) setLista(catequistas);
       })
       .catch((e: Error) => {
-        if (!cancelado) setError(e.message);
+        if (!cancelado) setErrorCarga(e.message);
       });
     return () => {
       cancelado = true;
     };
-  }, []);
+  }, [cargas]);
+
+  const reintentar = () => {
+    setErrorCarga("");
+    setCargas((n) => n + 1);
+  };
 
   const darDeAlta = async (persona: CatequistaPastoral) => {
     const rol = roles[persona.id] ?? "guia";
@@ -58,81 +71,111 @@ export function ModalAltaPastoral({ onCerrar, onDadoDeAlta }: Props) {
       if (!seguro) return;
     }
     setOcupado(persona.id);
-    setError("");
+    setErrorAlta("");
     try {
       const resultado = await darDeAltaDesdePastoral(persona.id, rol);
       setLista((prev) => prev?.map((c) => (c.id === persona.id ? { ...c, registrado: true, mismo_correo: false } : c)));
       onDadoDeAlta(
         resultado.vinculado
           ? `${resultado.nombre} ya estaba en el staff con ${resultado.email}: quedó vinculado a su Pastoral Digital ID, con el mismo rol.`
-          : `${resultado.nombre} ya puede entrar con Pastoral Digital ID (${resultado.email}).` +
-              (rol === "admin" ? "" : " Asígnale sus comunidades en la lista del staff.")
+          : `${resultado.nombre} ya puede entrar con Pastoral Digital ID.` +
+              (rol === "admin" ? "" : " Toca «Editar comunidades» en su fila para asignarle dónde está.")
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo dar de alta.");
+      setErrorAlta(e instanceof Error ? e.message : "No se pudo dar de alta.");
     } finally {
       setOcupado(null);
     }
   };
 
-  const visibles = (lista ?? []).filter((c) => coincide(busqueda, c.nombre, c.email));
-  const pendientes = (lista ?? []).filter((c) => !c.registrado).length;
+  const pendientes = (lista ?? []).filter((c) => !c.registrado);
+  const base = filtro === "pendientes" ? pendientes : (lista ?? []);
+  const visibles = base.filter((c) => coincide(busqueda, c.nombre, c.email));
 
   return (
-    <Modal titulo="Agregar desde Pastoral Digital" onCerrar={onCerrar} bloqueado={ocupado !== null} tamano="md">
-      <p className="text-sm text-texto-suave">
-        Elige a quién dar de alta y con qué rol. Entrará con su cuenta de Pastoral Digital ID. Los de logística no aparecen.
-      </p>
-      {error && (
-        <div className="mt-3">
-          <Mensaje mensaje={{ tipo: "error", texto: error }} />
+    <Modal titulo="Agregar desde Pastoral Digital" onCerrar={onCerrar} bloqueado={ocupado !== null} tamano="lg">
+      <p className="mt-1 text-xs text-texto-tenue">Entra con su cuenta de Pastoral Digital ID. Los de logística no aparecen.</p>
+
+      {errorCarga && (
+        <div className="mt-4">
+          <ErrorCarga mensaje={errorCarga} onReintentar={reintentar} />
         </div>
       )}
 
-      {lista === undefined && !error && <Cargando />}
+      {!lista && !errorCarga && <EsqueletoLista filas={5} className="mt-3" />}
 
       {lista && (
         <>
-          <div className="mt-3">
+          {/* Fijos arriba mientras se recorre la lista (un solo scroll: el del modal) */}
+          <div className="sticky -top-6 z-10 -mx-6 px-6 pt-4 pb-2 bg-superficie space-y-2">
             <Buscador valor={busqueda} onCambiar={setBusqueda} etiqueta="Buscar por nombre o correo" />
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Qué mostrar">
+              <ChipSeleccion elegido={filtro === "pendientes"} onClick={() => setFiltro("pendientes")}>
+                Por dar de alta ({pendientes.length})
+              </ChipSeleccion>
+              <ChipSeleccion elegido={filtro === "todos"} onClick={() => setFiltro("todos")}>
+                Todos ({lista.length})
+              </ChipSeleccion>
+            </div>
+            {errorAlta && (
+              <Aviso tono="error" onCerrar={() => setErrorAlta("")}>
+                {errorAlta}
+              </Aviso>
+            )}
           </div>
-          <p className="mt-2 text-xs text-texto-tenue">
-            {lista.length} en Pastoral Digital · {pendientes} sin dar de alta
-          </p>
+
           {visibles.length === 0 && (
-            <p className="mt-3 text-sm text-texto-tenue">
-              {busqueda ? `Nadie coincide con «${busqueda}».` : "No hay catequistas para mostrar."}
-            </p>
+            <EstadoVacio
+              titulo={
+                busqueda
+                  ? `Nadie coincide con «${busqueda}»`
+                  : filtro === "pendientes"
+                    ? "Ya diste de alta a todos"
+                    : "No hay catequistas para mostrar"
+              }
+              accion={
+                busqueda ? (
+                  <Boton variante="secundario" tamano="pequeno" onClick={() => setBusqueda("")}>
+                    Limpiar búsqueda
+                  </Boton>
+                ) : undefined
+              }
+            />
           )}
-          <ul className="mt-2 divide-y divide-borde max-h-[60vh] overflow-y-auto">
+
+          <ul className="divide-y divide-borde">
             {visibles.map((persona) => (
-              <li key={persona.id} className="py-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm text-texto break-words">{persona.nombre}</p>
-                  <p className="text-xs text-texto-tenue break-all">{persona.email}</p>
-                  <p className="text-xs text-texto-suave">{detalleCatequista(persona)}</p>
-                  {persona.mismo_correo && (
-                    <p className="text-xs text-info">Ya está en el staff con este correo: se vinculará, con su rol de siempre.</p>
-                  )}
+              <li key={persona.id} className="py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-texto">
+                    <span className="break-words">{persona.nombre}</span>
+                    {persona.registrado && <Chip tono="exito">✓ En el staff</Chip>}
+                    {!persona.registrado && persona.mismo_correo && (
+                      <Chip tono="info" title="Ya está en el staff con este correo: al tocar «Vincular» se une a su Pastoral Digital ID, con su rol de siempre.">
+                        Ya en el staff · vincular
+                      </Chip>
+                    )}
+                  </p>
+                  <p className="text-xs text-texto-tenue break-all">
+                    {detalleCatequista(persona)} · {persona.email}
+                  </p>
                 </div>
-                {persona.registrado ? (
-                  <span className="text-xs font-medium text-exito">✓ Dado de alta</span>
-                ) : (
+                {!persona.registrado && (
                   <div className="flex gap-2">
                     {!persona.mismo_correo && (
-                      <select
+                      <Select
                         value={roles[persona.id] ?? "guia"}
                         onChange={(e) => setRoles((prev) => ({ ...prev, [persona.id]: e.target.value as RolStaff }))}
                         aria-label={`Rol de ${persona.nombre}`}
                         disabled={ocupado !== null}
-                        className="min-h-11 px-3 rounded-lg bg-superficie-2 border border-borde text-texto text-sm cursor-pointer disabled:opacity-40"
+                        className="w-auto"
                       >
-                        <option value="guia">Guía o catequista</option>
-                        <option value="admin">Administrador</option>
-                      </select>
+                        <option value="guia">Staff</option>
+                        <option value="admin">Admin</option>
+                      </Select>
                     )}
                     <Boton tamano="pequeno" onClick={() => darDeAlta(persona)} disabled={ocupado !== null}>
-                      {ocupado === persona.id ? "Dando de alta…" : persona.mismo_correo ? "Vincular" : "Dar de alta"}
+                      {ocupado === persona.id ? "Guardando…" : persona.mismo_correo ? "Vincular" : "Dar de alta"}
                     </Boton>
                   </div>
                 )}

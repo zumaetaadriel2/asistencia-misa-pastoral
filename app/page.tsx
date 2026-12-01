@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
+import { PantallaCarga } from "@/components/ui/pantalla-carga";
 
 /**
  * Página raíz (con la que abre la app instalada). La sesión del staff vive en el
@@ -19,11 +20,5 @@ export default function Inicio() {
       .catch(() => router.replace("/alumno"));
   }, [router]);
 
-  return (
-    <main className="flex-1 flex items-center justify-center">
-      <div role="status" className="w-10 h-10 rounded-full border-2 border-marca border-t-transparent animate-spin">
-        <span className="sr-only">Cargando…</span>
-      </div>
-    </main>
-  );
+  return <PantallaCarga />;
 }

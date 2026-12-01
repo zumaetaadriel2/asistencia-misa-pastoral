@@ -150,6 +150,12 @@ dialog::backdrop {
   100% { background-position: 200% 0; }
 }
 
+/* Barrita que va y viene en la pantalla de carga (PantallaCarga) */
+@keyframes carga {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(300%); }
+}
+
 /* Barra que se vacía (tiempo para deshacer) */
 @keyframes encoger {
   from { transform: scaleX(1); }

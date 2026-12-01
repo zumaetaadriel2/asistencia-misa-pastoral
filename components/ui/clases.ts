@@ -9,6 +9,8 @@ const VARIANTES = {
   peligro: "bg-error-solido hover:bg-error-solido/85 text-white font-semibold",
   exito: "bg-exito-solido hover:bg-exito-solido/85 text-white font-semibold",
   fantasma: "text-texto-suave hover:text-texto hover:bg-superficie-2 font-medium",
+  /** Acción positiva que no es la principal de la pantalla (Resumen WhatsApp, Descargar Excel) */
+  suaveExito: "bg-exito/15 hover:bg-exito/25 text-exito border border-exito/25 font-semibold",
 } as const;
 
 const TAMANOS = {

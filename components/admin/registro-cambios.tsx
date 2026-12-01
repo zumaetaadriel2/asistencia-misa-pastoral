@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { mensajeDe } from "@/lib/staff/errores";
 import { autorDe, describirAccion, FILAS_POR_PAGINA, obtenerRegistro, type FilaRegistro } from "@/lib/staff/registro";
 import { formatearDiaHora } from "@/lib/utils/timeHelpers";
-import { Boton, Cargando, Mensaje, Tarjeta } from "@/components/ui/base";
+import { Boton, Mensaje, Tarjeta } from "@/components/ui/base";
+import { EsqueletoLista, EstadoVacio } from "@/components/ui/estados-carga";
 
 /** Administración → Reportes: quién cambió qué (alta y baja de staff y alumnos, códigos, ciclo, justificaciones…) */
 export function RegistroCambios() {
@@ -52,8 +53,8 @@ export function RegistroCambios() {
       descripcion="Quién dio de alta o de baja, cambió códigos, comunidades o el ciclo, y justificó faltas. Solo lo ven los administradores; los códigos nunca se guardan."
     >
       {error && <Mensaje mensaje={{ tipo: "error", texto: error }} />}
-      {!filas && !error && <Cargando />}
-      {filas?.length === 0 && <p className="text-sm text-texto-suave">Todavía no hay cambios registrados.</p>}
+      {!filas && !error && <EsqueletoLista filas={3} />}
+      {filas?.length === 0 && <EstadoVacio titulo="Todavía no hay cambios registrados" />}
       {filas && filas.length > 0 && (
         <ul className="divide-y divide-borde">
           {filas.map((fila) => (

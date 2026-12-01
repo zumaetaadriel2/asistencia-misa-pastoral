@@ -11,18 +11,10 @@ import { MENSAJES_ERROR } from "@/lib/alumno/mensajes";
 import { IngresoCodigo } from "@/components/alumno/ingreso-codigo";
 import { PanelAlumno } from "@/components/alumno/panel-alumno";
 import { PantallaExito } from "@/components/alumno/pantalla-exito";
+import { EsqueletoPanelAlumno } from "@/components/alumno/esqueleto-panel";
 import { Boton } from "@/components/ui/base";
+import { PantallaCarga } from "@/components/ui/pantalla-carga";
 
-function Cargando({ texto }: { texto: string }) {
-  return (
-    <main className="flex-1 flex items-center justify-center px-4">
-      <div role="status" className="text-center animate-fade-in">
-        <div className="w-12 h-12 mx-auto mb-4 rounded-full border-2 border-marca border-t-transparent animate-spin" />
-        <p className="text-sm text-texto-tenue">{texto}</p>
-      </div>
-    </main>
-  );
-}
 
 export default function AlumnoPage() {
   const codigo = useCodigoGuardado();
@@ -57,7 +49,7 @@ export default function AlumnoPage() {
   const actualizar = useCallback(() => setRecargas((n) => n + 1), []);
 
   // --- Aún no se sabe si hay código guardado (render del servidor e hidratación) ---
-  if (codigo === undefined) return <Cargando texto="Cargando…" />;
+  if (codigo === undefined) return <PantallaCarga />;
 
   // --- Sin código: pedirlo ---
   if (codigo === null) {
@@ -89,7 +81,7 @@ export default function AlumnoPage() {
     );
   }
 
-  if (carga?.clave !== clave) return <Cargando texto="Cargando tu asistencia…" />;
+  if (carga?.clave !== clave) return <EsqueletoPanelAlumno />;
 
   // --- Error al consultar ---
   if (!carga.resultado.ok) {

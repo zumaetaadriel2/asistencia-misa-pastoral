@@ -13,10 +13,11 @@ import {
   type Resumen,
 } from "@/lib/staff/resumen-admin";
 import { formatearFecha } from "@/lib/utils/timeHelpers";
-import { Cargando, Mensaje, Tarjeta } from "@/components/ui/base";
+import { Mensaje, Tarjeta } from "@/components/ui/base";
+import { EsqueletoMetricas, EsqueletoTarjeta } from "@/components/ui/estados-carga";
 
 const enlaceComunidad = (id: number) => `/dashboard/comunidad?comunidad=${id}`;
-const CLASE_ENLACE = "text-xs font-medium text-marca underline-offset-4 hover:underline";
+const CLASE_ENLACE = "inline-flex items-center min-h-11 text-xs font-medium text-marca underline-offset-4 hover:underline";
 
 interface Props {
   /** "guia": solo sus comunidades y sin lo que configura el admin (comunidades sin guía, iglesias) */
@@ -47,7 +48,14 @@ export function SeccionResumen({ alcance = "admin", onVerComunidad }: Props) {
   }, [alcance]);
 
   if (error) return <Mensaje mensaje={{ tipo: "error", texto: error }} />;
-  if (!datos) return <Cargando />;
+  if (!datos) {
+    return (
+      <div className="space-y-4">
+        <EsqueletoMetricas />
+        <EsqueletoTarjeta lineas={4} />
+      </div>
+    );
+  }
   const { resumen, ahora } = datos;
   if (!resumen) {
     return (
@@ -65,7 +73,7 @@ export function SeccionResumen({ alcance = "admin", onVerComunidad }: Props) {
   const porComunidad = esAdmin || resumen.comunidades.length > 1;
   const verComunidad = (id: number, texto: string) =>
     onVerComunidad ? (
-      <button type="button" onClick={() => onVerComunidad(id)} className={`${CLASE_ENLACE} shrink-0 min-h-11 sm:min-h-0`}>
+      <button type="button" onClick={() => onVerComunidad(id)} className={`${CLASE_ENLACE} shrink-0`}>
         {texto}
       </button>
     ) : (
