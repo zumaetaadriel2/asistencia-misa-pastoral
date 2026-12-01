@@ -1,19 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { crearEvento, crearSesion, sesionesDeComunidad, type SesionCatequesis } from "@/lib/staff/catequesis";
 import { obtenerComunidadesVisibles, type ComunidadStaff } from "@/lib/staff/comunidad";
 import { mensajeDe } from "@/lib/staff/errores";
 import type { PerfilStaff } from "@/lib/staff/revision";
 import { ESTADOS_CATEQUESIS } from "@/lib/ui/estados";
 import { formatearFecha } from "@/lib/utils/timeHelpers";
-import { Boton, Cargando, claseInput } from "@/components/ui/base";
+import { Boton } from "@/components/ui/base";
+import { Aviso, Esqueleto, EsqueletoLista, EstadoVacio } from "@/components/ui/estados-carga";
+import { Pestanas } from "@/components/ui/pestanas";
+import { Select } from "@/components/ui/select";
 import { ModalEvento } from "./modal-evento";
 import { ModalSesion } from "./modal-sesion";
 import { PasarLista } from "./pasar-lista";
 import { ResumenCatequesis } from "./resumen-catequesis";
 
-const NOMBRE_PROGRAMA = { confirmacion: "Confirmación", primera_comunion: "Primera Comunión" } as const;
+import { NOMBRE_PROGRAMA } from "@/lib/staff/reporte";
 
 const PESTANAS = [
   { id: "sesiones", texto: "Pasar lista" },
@@ -22,13 +26,20 @@ const PESTANAS = [
 
 type Pestana = (typeof PESTANAS)[number]["id"];
 
-/** Catequesis de una comunidad: sus sesiones, pasar lista y el resumen */
+/**
+ * Catequesis de una comunidad: sus sesiones, pasar lista y el resumen. La sesión abierta va en la
+ * URL (`?sesion=ID`): así el botón atrás del celular vuelve a la lista en vez de salir de la app.
+ * Va dentro de <Suspense> por useSearchParams.
+ */
 export function VistaCatequesis({ perfil }: { perfil: PerfilStaff }) {
   const esAdmin = perfil.rol === "admin";
   const [comunidades, setComunidades] = useState<ComunidadStaff[] | null>(null);
   const [elegida, setElegida] = useState<number | null>(null);
   const [pestana, setPestana] = useState<Pestana>("sesiones");
-  const [abierta, setAbierta] = useState<number | null>(null);
+  const router = useRouter();
+  const abierta = Number(useSearchParams().get("sesion")) || null;
+  // Si la sesión se abrió desde aquí, «Volver» es ir atrás; si llegó con el enlace, se reemplaza
+  const abrioAqui = useRef(false);
   const [datos, setDatos] = useState<{ comunidadId: number; sesiones: SesionCatequesis[] } | null>(null);
   const [creando, setCreando] = useState(false);
   const [creandoEvento, setCreandoEvento] = useState(false);
@@ -75,31 +86,55 @@ export function VistaCatequesis({ perfil }: { perfil: PerfilStaff }) {
     setDatos({ comunidadId, sesiones: await sesionesDeComunidad(comunidadId) });
   };
 
+  const abrir = (id: number) => {
+    abrioAqui.current = true;
+    router.push(`/dashboard/catequesis?sesion=${id}`, { scroll: false });
+  };
+
+  const cerrarSesion = () => {
+    if (abrioAqui.current) {
+      abrioAqui.current = false;
+      router.back();
+    } else {
+      router.replace("/dashboard/catequesis", { scroll: false });
+    }
+  };
+
+  // Al volver a la lista (con «Volver» o con el botón atrás), los conteos se actualizan
+  const anterior = useRef(abierta);
+  useEffect(() => {
+    const venia = anterior.current;
+    anterior.current = abierta;
+    if (venia === null || abierta !== null || !comunidadId) return;
+    sesionesDeComunidad(comunidadId)
+      .then((sesiones) => setDatos({ comunidadId, sesiones }))
+      .catch((e) => setError(mensajeDe(e, "No se pudieron cargar las sesiones.")));
+  }, [abierta, comunidadId]);
+
   const cambiarComunidad = (id: number) => {
     setElegida(id);
-    setAbierta(null);
+    if (abierta) cerrarSesion();
     setError("");
     setAviso("");
   };
 
-  const volverALaLista = () => {
-    setAbierta(null);
-    recargar().catch((e) => setError(mensajeDe(e, "No se pudieron cargar las sesiones.")));
-  };
-
   if (comunidades === null) {
     return (
-      <div className="flex-1 flex items-center justify-center">
-        <Cargando />
+      <div className="flex-1 flex flex-col gap-4">
+        <Esqueleto className="h-11 w-full rounded-xl" />
+        <EsqueletoLista filas={3} />
       </div>
     );
   }
 
   if (!comunidad) {
     return (
-      <p className="text-sm text-texto-tenue text-center py-12">
-        {error || "No tienes comunidades asignadas en el ciclo activo. Pide a un administrador que te asigne una."}
-      </p>
+      <div className="tarjeta">
+        <EstadoVacio
+          titulo={error || "No tienes comunidades asignadas"}
+          texto={error ? undefined : "En el ciclo activo todavía no estás en ninguna comunidad. Pide a un administrador que te asigne una."}
+        />
+      </div>
     );
   }
 
@@ -113,11 +148,11 @@ export function VistaCatequesis({ perfil }: { perfil: PerfilStaff }) {
         sesion={sesionAbierta}
         comunidad={nombreComunidad}
         puedeBorrar={esAdmin || sesionAbierta.creada_por === perfil.id}
-        onVolver={volverALaLista}
+        onVolver={cerrarSesion}
         onEditada={recargar}
         onBorrada={() => {
           setAviso(`Se borró «${sesionAbierta.titulo}» del ${formatearFecha(sesionAbierta.fecha)}.`);
-          volverALaLista();
+          cerrarSesion();
         }}
       />
     );
@@ -127,88 +162,40 @@ export function VistaCatequesis({ perfil }: { perfil: PerfilStaff }) {
     <div className="flex-1 flex flex-col gap-4">
       {/* ── Comunidad ── */}
       {comunidades.length > 1 ? (
-        <select
-          value={comunidad.id}
-          onChange={(e) => cambiarComunidad(Number(e.target.value))}
-          aria-label="Comunidad"
-          className={`${claseInput} cursor-pointer`}
-        >
+        <Select value={comunidad.id} onChange={(e) => cambiarComunidad(Number(e.target.value))} aria-label="Comunidad">
           {comunidades.map((c) => (
             <option key={c.id} value={c.id}>
               {c.nombre} · {NOMBRE_PROGRAMA[c.programa]}
             </option>
           ))}
-        </select>
+        </Select>
       ) : (
-        <p className="text-sm text-texto-suave">{nombreComunidad}</p>
+        <p className="text-sm font-medium text-texto">{nombreComunidad}</p>
       )}
 
       {/* ── Pestañas (← → para cambiar) ── */}
-      <div
-        role="tablist"
-        aria-label="Catequesis"
-        onKeyDown={(e) => {
-          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-          e.preventDefault();
-          const otra = pestana === "sesiones" ? "resumen" : "sesiones";
-          setPestana(otra);
-          document.getElementById(`pestana-${otra}`)?.focus();
-        }}
-        className="flex gap-1.5"
-      >
-        {PESTANAS.map((p) => {
-          const elegida = pestana === p.id;
-          return (
-            <button
-              key={p.id}
-              id={`pestana-${p.id}`}
-              role="tab"
-              aria-selected={elegida}
-              aria-controls="panel-catequesis"
-              tabIndex={elegida ? 0 : -1}
-              onClick={() => setPestana(p.id)}
-              className={`min-h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${
-                elegida ? "bg-marca-solido text-white" : "bg-superficie-2 text-texto-suave hover:text-texto"
-              }`}
-            >
-              {p.texto}
-            </button>
-          );
-        })}
-      </div>
+      <Pestanas pestanas={PESTANAS} valor={pestana} onCambiar={setPestana} etiqueta="Catequesis" idPanel="panel-catequesis" />
 
       {error && (
-        <div
-          role="alert"
-          className="pl-3 pr-1 py-1 rounded-xl bg-error/10 border border-error/25 flex items-center justify-between gap-2"
-        >
-          <p className="text-sm text-error">{error}</p>
-          <button onClick={() => setError("")} className="min-h-11 px-3 text-error text-sm font-medium hover:underline">
-            Cerrar
-          </button>
-        </div>
+        <Aviso tono="error" onCerrar={() => setError("")}>
+          {error}
+        </Aviso>
       )}
       {aviso && (
-        <div
-          role="status"
-          className="pl-3 pr-1 py-1 rounded-xl bg-exito/10 border border-exito/25 flex items-center justify-between gap-2"
-        >
-          <p className="text-sm text-exito">{aviso}</p>
-          <button onClick={() => setAviso("")} className="min-h-11 px-3 text-exito text-sm font-medium hover:underline">
-            Cerrar
-          </button>
-        </div>
+        <Aviso tono="exito" onCerrar={() => setAviso("")}>
+          {aviso}
+        </Aviso>
       )}
 
       <div role="tabpanel" id="panel-catequesis" aria-labelledby={`pestana-${pestana}`} className="flex flex-col gap-4">
         {!sesiones ? (
-          <Cargando />
+          <EsqueletoLista filas={3} />
         ) : pestana === "resumen" ? (
           <ResumenCatequesis
             comunidadId={comunidad.id}
             comunidad={comunidad.nombre}
             sesiones={sesiones}
-            onAbrir={setAbierta}
+            onAbrir={abrir}
           />
         ) : (
           <>
@@ -224,9 +211,7 @@ export function VistaCatequesis({ perfil }: { perfil: PerfilStaff }) {
             </div>
 
             {sesiones.length === 0 ? (
-              <p className="text-sm text-texto-tenue text-center py-10">
-                Todavía no hay sesiones. Crea la de hoy para pasar lista.
-              </p>
+              <EstadoVacio titulo="Todavía no hay sesiones" texto="Crea la de hoy con «Nueva sesión» para pasar lista." />
             ) : (
               <ul className="space-y-2">
                 {sesiones.map((sesion) => {
@@ -241,7 +226,7 @@ export function VistaCatequesis({ perfil }: { perfil: PerfilStaff }) {
                   return (
                     <li key={sesion.id}>
                       <button
-                        onClick={() => setAbierta(sesion.id)}
+                        onClick={() => abrir(sesion.id)}
                         className="tarjeta w-full p-4 text-left transition-colors hover:border-marca/40
                                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca/50"
                       >
@@ -292,7 +277,7 @@ export function VistaCatequesis({ perfil }: { perfil: PerfilStaff }) {
             await recargar();
             setCreando(false);
             setAviso("");
-            setAbierta(id);
+            abrir(id);
           }}
         />
       )}

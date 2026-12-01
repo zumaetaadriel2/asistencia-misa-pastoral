@@ -38,11 +38,12 @@ export const ESTADOS: Record<EstadoSemana, InfoEstado> = {
     simbolo: "F",
     clases: "bg-superficie-2 border-borde text-texto-suave",
   },
+  // Borde punteado y guion: que no parezca una celda vacía ni un error
   sin_registro: {
     alumno: "Sin foto",
     staff: "Sin registro",
-    simbolo: "·",
-    clases: "bg-superficie-2 border-borde text-texto-tenue",
+    simbolo: "–",
+    clases: "bg-transparent border-dashed border-borde text-texto-tenue",
   },
 };
 
