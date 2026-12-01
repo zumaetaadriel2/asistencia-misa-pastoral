@@ -160,16 +160,17 @@ export function PaginaAyuda() {
                 administrador tiene que haberte dado de alta.
               </>,
               <>
-                <strong className="text-texto print:text-black">Revisión:</strong> desliza la foto a la derecha para validarla y a la
-                izquierda para rechazarla. Tócala para verla en grande. En la computadora: → o V valida, ← o R rechaza y Z deshace.
+                <strong className="text-texto print:text-black">Revisión:</strong> toca «Validar» o «Rechazar» (en el celular están
+                siempre abajo) o desliza la foto a la derecha o a la izquierda. Tócala para verla en grande. En la computadora: → o
+                V valida, ← o R rechaza y Z deshace.
               </>,
               <>
                 <strong className="text-texto print:text-black">Qué validar:</strong> que se vea el rostro del alumno dentro del
                 templo, en la misa de ese fin de semana. La app avisa si la foto se parece a otra o si se tomó antes del sábado.
               </>,
               <>
-                <strong className="text-texto print:text-black">Al rechazar</strong>, escribe un motivo claro: el alumno lo ve y puede
-                mandar otra hasta el miércoles. ¿Te equivocaste? Toca «Deshacer» en los segundos siguientes. Si el alumno
+                <strong className="text-texto print:text-black">Al rechazar</strong>, elige un motivo rápido o escríbelo: el alumno lo
+                ve y puede mandar otra hasta el miércoles. ¿Te equivocaste? Toca «Deshacer» en los segundos siguientes. Si el alumno
                 activó los avisos, unos minutos después le llega uno (sin tu motivo: lo ve en la app).
               </>,
               <>
@@ -191,14 +192,17 @@ export function PaginaAyuda() {
                 "Ver quién falta",
                 "En Mi comunidad → Asistencia está cada alumno semana por semana, con su porcentaje.",
               ],
-              ["Justificar una falta", "Toca la semana del alumno en Asistencia y escribe el motivo."],
+              ["Justificar una falta", "Toca la semana del alumno en Asistencia: verás qué pasó y podrás justificarla con un motivo."],
               [
                 "Un alumno fue a misa pero no tiene foto",
                 "Por ejemplo, si sus padres no autorizan las fotos: toca esa semana en Asistencia y elige «Asistió sin foto». Cuenta como asistencia.",
               ],
               ["Mandar el resumen al grupo", "En Revisión, «Resumen WhatsApp» arma el mensaje con quién envió y quién falta."],
               ["Que me avisen de las fotos", "Toca la campana de arriba: te avisa los lunes a las 8 p. m. si tienes fotos por revisar."],
-              ["Códigos y Excel", "En Asistencia: «Imprimir códigos» para repartirlos y «Descargar Excel» para el reporte."],
+              [
+                "Códigos y Excel",
+                "En Asistencia, el botón «⋯» tiene «Imprimir códigos» y «Descargar Excel». Para dar un código nuevo, toca el nombre del alumno.",
+              ],
               [
                 "Pasar lista en catequesis",
                 "En Catequesis, crea la sesión del día y marca a cada uno: presente, tardanza, falta o justificada (con motivo).",

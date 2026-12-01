@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { accionDeTecla, leerTecla } from "@/lib/staff/atajos";
 import { formatearDiaHora } from "@/lib/utils/timeHelpers";
 import { VisorFoto } from "./visor-foto";
@@ -245,8 +246,36 @@ export function TarjetaRevision({
       </div>
 
       <div className="w-full max-w-sm mx-auto lg:max-w-none">
-        {/* Botones de acción */}
-        <div className="flex items-start justify-center lg:justify-start gap-10 mt-6 lg:mt-0">
+        {/* En el celular y la tablet: barra fija abajo (sobre el menú inferior en el celular), siempre a la
+            vista aunque la foto sea alta. Va con un portal a <body> porque la tarjeta está dentro de un
+            contenedor animado (transform) y ahí `fixed` no queda fijo. El espacio evita que tape lo último. */}
+        <div aria-hidden className="lg:hidden h-20" />
+        {typeof document !== "undefined" &&
+          createPortal(
+            <div className="lg:hidden fixed inset-x-0 z-30 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 md:pb-[env(safe-area-inset-bottom)] bg-fondo/95 backdrop-blur border-t border-borde">
+              <div className="max-w-sm mx-auto px-4 py-2 grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={handleRechazar}
+                  disabled={isFlying}
+                  className="min-h-12 rounded-xl border border-error/25 bg-error/10 text-error font-semibold flex items-center justify-center gap-2 disabled:opacity-40"
+                >
+                  <span aria-hidden>✕</span> Rechazar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleValidar}
+                  disabled={isFlying}
+                  className="min-h-12 rounded-xl bg-exito-solido text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-40"
+                >
+                  <span aria-hidden>✓</span> Validar
+                </button>
+              </div>
+            </div>,
+            document.body
+          )}
+        {/* En la computadora: los botones redondos al lado de la foto */}
+        <div className="hidden lg:flex items-start justify-start gap-10">
           <BotonAccion tipo="rechazar" onClick={handleRechazar} disabled={isFlying} />
           <BotonAccion tipo="validar" onClick={handleValidar} disabled={isFlying} />
         </div>

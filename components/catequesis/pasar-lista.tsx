@@ -19,6 +19,7 @@ import { Boton, Buscador, Cargando } from "@/components/ui/base";
 import { useConfirmar } from "@/components/ui/confirmar";
 import { ModalMotivo } from "./modal-motivo";
 import { ModalSesion } from "./modal-sesion";
+import { vibrar } from "@/lib/ui/vibrar";
 
 const OPCIONES: EstadoCatequesis[] = ["presente", "tardanza", "falta", "justificada"];
 
@@ -135,6 +136,7 @@ export function PasarLista({ sesion, comunidad, puedeBorrar, onVolver, onEditada
       setJustificando(alumno);
       return;
     }
+    vibrar();
     guardar(alumno.alumno_id, visible(alumno).estado === opcion ? null : opcion, null);
   };
 
@@ -381,7 +383,7 @@ export function PasarLista({ sesion, comunidad, puedeBorrar, onVolver, onEditada
                       {estado === "justificada" && motivo && (
                         <button
                           onClick={() => setJustificando(alumno)}
-                          className="mt-0.5 text-left text-xs text-info hover:underline break-words"
+                          className="mt-0.5 min-h-11 text-left text-xs text-info hover:underline break-words"
                         >
                           Motivo: {motivo}
                         </button>
@@ -392,7 +394,7 @@ export function PasarLista({ sesion, comunidad, puedeBorrar, onVolver, onEditada
                           No se guardó.{" "}
                           <button
                             onClick={() => guardar(alumno.alumno_id, estado, motivo)}
-                            className="min-h-8 font-semibold underline underline-offset-2"
+                            className="min-h-11 px-1 font-semibold underline underline-offset-2"
                           >
                             Reintentar
                           </button>

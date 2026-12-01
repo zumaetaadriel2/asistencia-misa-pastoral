@@ -16,16 +16,20 @@ import {
 import { datosReporte } from "@/lib/staff/admin";
 import { coincide } from "@/lib/staff/busqueda";
 import { mensajeDe } from "@/lib/staff/errores";
+import { resumirAlumno } from "@/lib/staff/estadisticas";
 import { descargarExcel } from "@/lib/excel/libro";
-import { nombreArchivo, tablaAsistencia } from "@/lib/staff/reporte";
+import { aplicarRegistro, registroTrasAccion, type AccionSemana } from "@/lib/staff/matriz";
+import { nombreArchivo, NOMBRE_PROGRAMA, tablaAsistencia } from "@/lib/staff/reporte";
 import type { PerfilStaff } from "@/lib/staff/revision";
-import { Boton, Buscador, claseInput } from "@/components/ui/base";
+import { Buscador } from "@/components/ui/base";
 import { useConfirmar } from "@/components/ui/confirmar";
+import { Aviso, EsqueletoTabla, EstadoVacio, Esqueleto } from "@/components/ui/estados-carga";
+import { MenuAcciones } from "@/components/ui/menu-acciones";
+import { Select } from "@/components/ui/select";
 import { CodigosImprimibles } from "./codigos-imprimibles";
 import { MatrizAsistencia } from "./matriz-asistencia";
-import { ModalJustificar } from "./modal-justificar";
-
-const NOMBRE_PROGRAMA = { confirmacion: "Confirmación", primera_comunion: "Primera Comunión" } as const;
+import { ModalAlumno } from "./modal-alumno";
+import { ModalSemana } from "./modal-semana";
 
 /**
  * Alumnos de una comunidad: asistencia semana a semana, códigos y justificaciones.
@@ -36,13 +40,17 @@ export function VistaComunidad({ perfil }: { perfil: PerfilStaff }) {
   const pedida = Number(useSearchParams().get("comunidad")) || null;
   const [comunidades, setComunidades] = useState<ComunidadStaff[] | null>(null);
   const [elegida, setElegida] = useState<number | null>(null);
-  const [recargas, setRecargas] = useState(0);
   const [datos, setDatos] = useState<{
     clave: string;
     alumnos: AlumnoComunidad[];
     registros: RegistroSemana[];
   } | null>(null);
-  const [justificando, setJustificando] = useState<{ alumno: AlumnoComunidad; semana: number } | null>(null);
+  const [semanaAbierta, setSemanaAbierta] = useState<{
+    alumno: AlumnoComunidad;
+    semana: number;
+    registro: RegistroSemana | undefined;
+  } | null>(null);
+  const [alumnoAbierto, setAlumnoAbierto] = useState<AlumnoComunidad | null>(null);
   const [descargando, setDescargando] = useState(false);
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
@@ -53,7 +61,8 @@ export function VistaComunidad({ perfil }: { perfil: PerfilStaff }) {
   const comunidadId =
     elegida ?? comunidades?.find((c) => c.id === pedida)?.id ?? comunidades?.[0]?.id ?? null;
   const comunidad = comunidades?.find((c) => c.id === comunidadId) ?? null;
-  const clave = `${comunidadId}#${recargas}`;
+  // Al cambiar de comunidad se carga de nuevo; tras justificar solo cambia la celda
+  const clave = String(comunidadId);
 
   useEffect(() => {
     let cancelado = false;
@@ -99,23 +108,31 @@ export function VistaComunidad({ perfil }: { perfil: PerfilStaff }) {
       setDatos((prev) =>
         prev && { ...prev, alumnos: prev.alumnos.map((a) => (a.id === alumno.id ? { ...a, codigo } : a)) }
       );
+      setAlumnoAbierto(null);
       setAviso(`Nuevo código de ${alumno.nombre_completo}: ${codigo}`);
     } catch (e) {
       setError(mensajeDe(e, "No se pudo generar el código."));
     }
   };
 
-  const guardarSemana = async (accion: "justificar" | "sin-foto", texto: string) => {
-    if (!justificando) return;
-    const { alumno, semana } = justificando;
+  /** Guarda y actualiza solo esa celda: la tabla no se vacía ni pierde el scroll */
+  const guardarSemana = async (accion: AccionSemana, texto: string) => {
+    if (!semanaAbierta) return;
+    const { alumno, semana } = semanaAbierta;
     try {
       if (accion === "justificar") await justificarFalta(alumno.id, semana, texto);
       else await marcarAsistenciaSinFoto(alumno.id, semana, texto);
-      setJustificando(null);
-      setRecargas((n) => n + 1);
+      const nuevo = registroTrasAccion(alumno.id, semana, accion, texto);
+      setDatos((prev) => prev && { ...prev, registros: aplicarRegistro(prev.registros, nuevo) });
+      setAviso(
+        accion === "justificar"
+          ? `Semana ${semana} de ${alumno.nombre_completo}: justificada.`
+          : `Semana ${semana} de ${alumno.nombre_completo}: asistió sin foto.`
+      );
     } catch (e) {
       setError(mensajeDe(e, accion === "justificar" ? "No se pudo justificar." : "No se pudo marcar la asistencia."));
-      setJustificando(null);
+    } finally {
+      setSemanaAbierta(null);
     }
   };
 
@@ -127,6 +144,7 @@ export function VistaComunidad({ perfil }: { perfil: PerfilStaff }) {
       await descargarExcel(`asistencia-${nombreArchivo(comunidad.nombre)}-semana-${semanas}.xlsx`, [
         tablaAsistencia(alumnos, registros, semanas),
       ]);
+      setAviso("Excel descargado: búscalo en las descargas de tu celular o computadora.");
     } catch (e) {
       setError(mensajeDe(e, "No se pudo generar el reporte."));
     } finally {
@@ -136,81 +154,76 @@ export function VistaComunidad({ perfil }: { perfil: PerfilStaff }) {
 
   if (comunidades === null) {
     return (
-      <div role="status" className="flex-1 flex items-center justify-center">
-        <div className="w-10 h-10 rounded-full border-2 border-marca border-t-transparent animate-spin" />
-        <span className="sr-only">Cargando…</span>
+      <div className="flex-1 flex flex-col gap-4">
+        <Esqueleto className="h-11 w-full rounded-xl" />
+        <EsqueletoTabla />
       </div>
     );
   }
 
   if (!comunidad) {
     return (
-      <p className="text-sm text-texto-tenue text-center py-12">
-        No tienes comunidades asignadas en el ciclo activo. Pide a un administrador que te asigne una.
-      </p>
+      <div className="tarjeta">
+        <EstadoVacio
+          titulo="No tienes comunidades asignadas"
+          texto="En el ciclo activo todavía no estás en ninguna comunidad. Pide a un administrador que te asigne una."
+        />
+      </div>
     );
   }
 
   const listos = datos?.clave === clave ? datos : null;
   const alumnosVisibles = listos?.alumnos.filter((a) => coincide(busqueda, a.nombre_completo)) ?? [];
+  const resumenDe = (alumno: AlumnoComunidad) =>
+    resumirAlumno(
+      new Map((listos?.registros ?? []).filter((r) => r.alumno_id === alumno.id).map((r) => [r.semana_numero, r.estado])),
+      semanas
+    );
 
   return (
     <div className="flex-1 flex flex-col gap-4">
       {/* ── Herramientas ── */}
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <div className="flex items-center gap-2 print:hidden">
         {comunidades.length > 1 ? (
-          <select
+          <Select
             value={comunidad.id}
             onChange={(e) => setElegida(Number(e.target.value))}
             aria-label="Comunidad"
-            className={`${claseInput} flex-1 min-w-48 w-auto cursor-pointer`}
+            className="flex-1 min-w-0"
           >
             {comunidades.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nombre} · {NOMBRE_PROGRAMA[c.programa]}
               </option>
             ))}
-          </select>
+          </Select>
         ) : (
-          <p className="flex-1 text-sm text-texto-suave">
-            {comunidad.nombre} · {NOMBRE_PROGRAMA[comunidad.programa]}
+          <p className="flex-1 text-sm font-medium text-texto">
+            {comunidad.nombre} <span className="font-normal text-texto-tenue">· {NOMBRE_PROGRAMA[comunidad.programa]}</span>
           </p>
         )}
-        <Boton variante="secundario" onClick={() => window.print()} disabled={!listos}>
-          Imprimir códigos
-        </Boton>
-        <button
-          onClick={descargar}
-          disabled={descargando || semanas < 1}
-          className="min-h-11 px-4 rounded-xl bg-exito/15 hover:bg-exito/25 border border-exito/25
-                     text-exito text-sm font-semibold transition-all disabled:opacity-40"
-        >
-          {descargando ? "Generando…" : "Descargar Excel"}
-        </button>
+        <MenuAcciones
+          etiqueta="Exportar: imprimir códigos o descargar Excel"
+          acciones={[
+            { texto: "Imprimir códigos", onElegir: () => window.print(), deshabilitada: !listos },
+            {
+              texto: descargando ? "Generando Excel…" : "Descargar Excel",
+              onElegir: descargar,
+              deshabilitada: descargando || semanas < 1,
+            },
+          ]}
+        />
       </div>
 
       {error && (
-        <div
-          role="alert"
-          className="pl-3 pr-1 py-1 rounded-xl bg-error/10 border border-error/25 flex items-center justify-between gap-2 print:hidden"
-        >
-          <p className="text-sm text-error">{error}</p>
-          <button onClick={() => setError("")} className="min-h-11 px-3 text-error text-sm font-medium hover:underline">
-            Cerrar
-          </button>
-        </div>
+        <Aviso tono="error" onCerrar={() => setError("")} className="print:hidden">
+          {error}
+        </Aviso>
       )}
-
       {aviso && (
-        <div
-          role="status"
-          className="pl-3 pr-1 py-1 rounded-xl bg-exito/10 border border-exito/25 flex items-center justify-between gap-2 print:hidden"
-        >
-          <p className="text-sm text-exito">{aviso}</p>
-          <button onClick={() => setAviso("")} className="min-h-11 px-3 text-exito text-sm font-medium hover:underline">
-            Cerrar
-          </button>
-        </div>
+        <Aviso tono="exito" onCerrar={() => setAviso("")} className="print:hidden">
+          {aviso}
+        </Aviso>
       )}
 
       {/* ── Matriz ── */}
@@ -218,19 +231,24 @@ export function VistaComunidad({ perfil }: { perfil: PerfilStaff }) {
         <>
           <div className="print:hidden space-y-3">
             {listos.alumnos.length === 0 ? (
-              <p className="text-sm text-texto-tenue text-center py-10">Esta comunidad todavía no tiene alumnos.</p>
+              <div className="tarjeta">
+                <EstadoVacio
+                  titulo="Esta comunidad todavía no tiene alumnos"
+                  texto="Un administrador los agrega en Administración → Alumnos."
+                />
+              </div>
             ) : (
               <>
                 <Buscador valor={busqueda} onCambiar={setBusqueda} />
                 {alumnosVisibles.length === 0 ? (
-                  <p className="text-sm text-texto-tenue text-center py-6">Ningún alumno coincide con «{busqueda}».</p>
+                  <EstadoVacio titulo={`Ningún alumno coincide con «${busqueda}»`} />
                 ) : (
                   <MatrizAsistencia
                     alumnos={alumnosVisibles}
                     registros={listos.registros}
                     semanas={semanas}
-                    onJustificar={(alumno, semana) => setJustificando({ alumno, semana })}
-                    onNuevoCodigo={nuevoCodigo}
+                    onSemana={(alumno, semana, registro) => setSemanaAbierta({ alumno, semana, registro })}
+                    onAlumno={setAlumnoAbierto}
                   />
                 )}
               </>
@@ -239,25 +257,25 @@ export function VistaComunidad({ perfil }: { perfil: PerfilStaff }) {
           <CodigosImprimibles comunidad={comunidad.nombre} alumnos={listos.alumnos} />
         </>
       ) : (
-        <div role="status" className="flex justify-center py-12">
-          <div className="w-10 h-10 rounded-full border-2 border-marca border-t-transparent animate-spin" />
-          <span className="sr-only">Cargando asistencia…</span>
-        </div>
+        <EsqueletoTabla />
       )}
 
-      {justificando && (
-        <ModalJustificar
-          alumno={justificando.alumno.nombre_completo}
-          semana={justificando.semana}
-          // Una foto por revisar se valida en Revisión: aquí solo se puede justificar
-          permiteSinFoto={
-            listos?.registros.find(
-              (r) => r.alumno_id === justificando.alumno.id && r.semana_numero === justificando.semana
-            )?.estado !== "pendiente"
-          }
-          onCerrar={() => setJustificando(null)}
-          onJustificar={(motivo) => guardarSemana("justificar", motivo)}
-          onSinFoto={(nota) => guardarSemana("sin-foto", nota)}
+      {semanaAbierta && (
+        <ModalSemana
+          alumno={semanaAbierta.alumno.nombre_completo}
+          semana={semanaAbierta.semana}
+          estado={semanaAbierta.registro?.estado ?? "sin_registro"}
+          motivo={semanaAbierta.registro?.motivo ?? null}
+          onCerrar={() => setSemanaAbierta(null)}
+          onGuardar={guardarSemana}
+        />
+      )}
+      {alumnoAbierto && (
+        <ModalAlumno
+          alumno={listos?.alumnos.find((a) => a.id === alumnoAbierto.id) ?? alumnoAbierto}
+          resumen={resumenDe(alumnoAbierto)}
+          onCerrar={() => setAlumnoAbierto(null)}
+          onNuevoCodigo={() => nuevoCodigo(alumnoAbierto)}
         />
       )}
 

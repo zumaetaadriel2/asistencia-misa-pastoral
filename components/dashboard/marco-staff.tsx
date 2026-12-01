@@ -6,10 +6,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { desactivarAvisos } from "@/lib/push/avisos";
 import { cerrarSesion, useSesionStaff } from "@/lib/staff/sesion";
 import type { PerfilStaff } from "@/lib/staff/revision";
-import { Boton, claseDeBoton } from "@/components/ui/base";
+import { Boton } from "@/components/ui/base";
 import { LogoOvalo } from "@/components/ui/logo";
 import { BotonAvisos } from "./boton-avisos";
 import { PantallaCarga } from "@/components/ui/pantalla-carga";
+import { Aviso as AvisoPagina } from "@/components/ui/estados-carga";
+import { MenuAcciones } from "@/components/ui/menu-acciones";
+import { seccionActiva } from "@/lib/staff/navegacion";
+import { useEnLinea } from "@/lib/ui/conexion";
 
 interface Props {
   /** Texto fijo o según el perfil (p. ej. "Mi comunidad" para guías y "Asistencia" para admins) */
@@ -78,6 +82,7 @@ export function MarcoStaff({ titulo, ancho = "angosto", soloAdmin = false, requi
   const sesion = useSesionStaff();
   const router = useRouter();
   const ruta = usePathname();
+  const enLinea = useEnLinea();
 
   // Quien solo es catequista no ve fotos ni misa: va directo a pasar lista
   const irACatequesis =
@@ -180,28 +185,28 @@ export function MarcoStaff({ titulo, ancho = "angosto", soloAdmin = false, requi
         </div>
         <div className="flex items-center gap-1 shrink-0">
           {perfil.es_guia && <BotonAvisos />}
-          {/* En el celular, solo el ícono: el título necesita el espacio */}
-          <Link href="/ayuda#guias" aria-label="Ayuda" title="Ayuda" className={`${claseDeBoton("fantasma", "pequeno")} max-sm:px-2`}>
-            <svg className="w-5 h-5 sm:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"
-              />
-            </svg>
-            <span className="max-sm:hidden">Ayuda</span>
-          </Link>
-          <Boton variante="secundario" tamano="pequeno" onClick={salir}>
-            Salir
-          </Boton>
+          {/* Ayuda y Salir en el menú «⋯»: «Salir» a la vista se tocaba sin querer */}
+          <MenuAcciones
+            etiqueta="Más opciones"
+            acciones={[
+              { texto: "Ayuda para guías", onElegir: () => router.push("/ayuda#guias") },
+              { texto: "Salir", onElegir: salir, peligro: true },
+            ]}
+          />
         </div>
       </header>
+
+      {!enLinea && (
+        <AvisoPagina tono="aviso" className="mb-4 print:hidden">
+          Sin conexión: lo que hagas no se guardará hasta que vuelva la señal.
+        </AvisoPagina>
+      )}
 
       {/* Menú arriba (pantallas medianas y grandes) */}
       {conMenu && (
         <nav aria-label="Secciones" className="hidden md:flex gap-1 mb-6 border-b border-borde overflow-x-auto print:hidden">
           {enlaces.map((enlace) => {
-            const activo = ruta === enlace.href;
+            const activo = seccionActiva(ruta, enlace.href);
             return (
               <Link
                 key={enlace.href}
@@ -229,7 +234,7 @@ export function MarcoStaff({ titulo, ancho = "angosto", soloAdmin = false, requi
         >
           <ul className="flex max-w-lg mx-auto">
             {enlaces.map((enlace) => {
-              const activo = ruta === enlace.href;
+              const activo = seccionActiva(ruta, enlace.href);
               return (
                 <li key={enlace.href} className="flex-1 min-w-0">
                   <Link
@@ -239,7 +244,10 @@ export function MarcoStaff({ titulo, ancho = "angosto", soloAdmin = false, requi
                       activo ? "text-marca" : "text-texto-tenue hover:text-texto-suave"
                     }`}
                   >
-                    <Icono d={enlace.icono} />
+                    {/* La sección activa lleva una píldora detrás del ícono: no solo el color */}
+                    <span className={`px-4 py-0.5 rounded-full transition-colors ${activo ? "bg-marca/15" : ""}`}>
+                      <Icono d={enlace.icono} />
+                    </span>
                     {enlace.corto}
                   </Link>
                 </li>

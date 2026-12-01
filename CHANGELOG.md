@@ -5,6 +5,32 @@ Todos los cambios importantes de Mi Misa PS (Asistencia Misa Pastoral) se anotan
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [2.7.0] - 2026-12-01
+
+### Cambiado
+
+- **Mi comunidad → Asistencia**:
+  - Cada semana se puede tocar: muestra qué pasó y el motivo (antes, en el celular, el motivo no se veía) y, si corresponde, permite justificar o marcar «asistió sin foto».
+  - Al guardar, solo cambia esa semana: la tabla ya no se recarga ni pierde el desplazamiento.
+  - La leyenda de símbolos queda plegada arriba, y «sin registro» se ve como un guion punteado.
+  - El código del alumno y «Dar código nuevo» se ven al tocar su nombre. «Imprimir códigos» y «Descargar Excel» pasan al botón «⋯».
+  - En el celular caben más semanas.
+- **Revisión**:
+  - En el celular, «Rechazar» y «Validar» quedan siempre a la vista, abajo.
+  - «Deshacer» flota sin mover la foto.
+  - Al rechazar hay motivos rápidos, que se pueden editar.
+  - «Resumen WhatsApp» ya no compite con «Validar».
+- **Catequesis**: el botón atrás del celular vuelve de una sesión a la lista, en vez de salir de la app.
+- **Menú del staff**:
+  - La sección activa se marca también con una píldora.
+  - «Ayuda» y «Salir» pasan al botón «⋯», para no salir sin querer.
+- Las pestañas de Mi comunidad y Catequesis usan el mismo estilo que Administración.
+
+### Añadido
+
+- Aviso de «Sin conexión» en el panel del staff.
+- Vibración corta al validar, rechazar y pasar lista (en Android, si el celular no tiene activado «reducir movimiento»).
+
 ## [2.6.0] - 2026-12-01
 
 ### Cambiado
