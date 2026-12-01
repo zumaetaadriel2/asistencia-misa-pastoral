@@ -10,6 +10,7 @@ import type { PerfilStaff } from "@/lib/staff/revision";
 import { hoyEnLima } from "@/lib/utils/timeHelpers";
 import { Boton, Campo, claseInput, Mensaje, Tarjeta, type MensajeAdmin } from "@/components/ui/base";
 import { useConfirmar } from "@/components/ui/confirmar";
+import { Aviso } from "@/components/ui/estados-carga";
 import { RegistroCambios } from "./registro-cambios";
 
 export function SeccionReportes({ perfil }: { perfil: PerfilStaff }) {
@@ -71,6 +72,11 @@ export function SeccionReportes({ perfil }: { perfil: PerfilStaff }) {
   return (
     <div className="space-y-4">
       <Mensaje mensaje={mensaje} />
+      {semanas < 1 && (
+        <Aviso tono="info">
+          El reporte de misa y el cierre de semana se activan cuando el ciclo activo tenga su primera semana.
+        </Aviso>
+      )}
 
       <Tarjeta
         titulo="Reporte del ciclo"

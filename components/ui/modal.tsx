@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+const ANCHOS = { sm: "max-w-sm", md: "max-w-md", lg: "max-w-xl" } as const;
+
 interface Props {
   titulo: ReactNode;
   /** Se llama al cerrar con Escape, tocando fuera o con dialog.close() */
@@ -9,7 +11,7 @@ interface Props {
   children: ReactNode;
   /** Mientras se envía algo: no se cierra con Escape ni tocando fuera */
   bloqueado?: boolean;
-  tamano?: "sm" | "md";
+  tamano?: "sm" | "md" | "lg";
 }
 
 /**
@@ -42,7 +44,7 @@ export function Modal({ titulo, onCerrar, children, bloqueado = false, tamano = 
         // El clic en el fondo llega al propio <dialog> (el contenido va en un div interior)
         if (e.target === e.currentTarget && !bloqueado) e.currentTarget.close();
       }}
-      className={`m-auto p-0 w-[calc(100%-2rem)] ${tamano === "md" ? "max-w-md" : "max-w-sm"} bg-transparent text-texto`}
+      className={`m-auto p-0 w-[calc(100%-2rem)] ${ANCHOS[tamano]} bg-transparent text-texto`}
     >
       <div className="tarjeta p-6 max-h-[90dvh] overflow-y-auto animate-fade-in-scale">
         <h2 id={idTitulo} className="text-lg font-semibold text-texto">
