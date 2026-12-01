@@ -248,12 +248,14 @@ export function EnvioFoto({ codigo, semana, esReenvio, onEnviado, onActualizar }
         </div>
       ) : (
         <>
+          {/* Primer paso: el único botón principal hasta que haya foto */}
           <button
             onClick={() => inputRef.current?.click()}
-            className="w-full mb-2 py-6 rounded-xl border-2 border-dashed border-borde hover:border-marca/50
-                       text-texto-suave hover:text-texto transition-all flex flex-col items-center gap-2"
+            className="w-full mb-3 min-h-14 py-4 rounded-xl bg-marca-solido hover:bg-marca-solido/85 text-white
+                       font-semibold transition-colors flex items-center justify-center gap-3
+                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca/50 focus-visible:ring-offset-2"
           >
-            <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+            <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -261,26 +263,29 @@ export function EnvioFoto({ codigo, semana, esReenvio, onEnviado, onActualizar }
               />
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" />
             </svg>
-            <span className="text-sm font-medium">{esReenvio ? "Tomar o elegir otra foto" : "Tomar o elegir foto"}</span>
+            <span>{esReenvio ? "Tomar o elegir otra foto" : "Tomar o elegir foto"}</span>
           </button>
           <ConsejosFoto />
         </>
       )}
 
-      <Boton variante="exito" onClick={enviar} disabled={(!foto && !lista) || enviando} className="w-full">
-        {enviando ? (
-          <>
-            <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-            {ETAPAS_ENVIO[etapa]}
-          </>
-        ) : espera ? (
-          "Reintentar ahora"
-        ) : recuperada ? (
-          "Enviar esta foto"
-        ) : (
-          "Enviar foto"
-        )}
-      </Boton>
+      {/* Segundo paso: «Enviar» aparece recién cuando hay foto (antes era un botón apagado que confundía) */}
+      {(foto || lista) && (
+        <Boton variante="exito" onClick={enviar} disabled={enviando} className="w-full">
+          {enviando ? (
+            <>
+              <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+              {ETAPAS_ENVIO[etapa]}
+            </>
+          ) : espera ? (
+            "Reintentar ahora"
+          ) : recuperada ? (
+            "Enviar esta foto"
+          ) : (
+            "Enviar foto"
+          )}
+        </Boton>
+      )}
 
       {/* Avance en tres pasos, para que no parezca colgado con poca señal (el texto va en el botón) */}
       {enviando && (

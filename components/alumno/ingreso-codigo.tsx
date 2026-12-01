@@ -10,6 +10,7 @@ import {
 } from "@/lib/alumno/identificar";
 import { MENSAJES_ERROR } from "@/lib/alumno/mensajes";
 import { Boton } from "@/components/ui/base";
+import { Aviso } from "@/components/ui/estados-carga";
 import { useEnfocarAlAparecer } from "@/components/ui/enfoque";
 import { EnlacesPie } from "@/components/pwa/enlaces-pie";
 import { IconoIglesia } from "@/components/ui/icono-iglesia";
@@ -67,13 +68,14 @@ export function IngresoCodigo({ aviso, onConfirmado }: Props) {
   const faltan = LARGO_CODIGO - normalizarCodigo(texto).length;
 
   return (
-    <main className="flex-1 flex flex-col px-4 pt-3 pb-8">
+    // group: el logo se achica mientras se escribe el código (en el celular, el teclado tapa media pantalla)
+    <main className="group flex-1 flex flex-col px-4 pt-3 pb-8">
       {/* Las misas cercanas son públicas: no hace falta el código */}
       <div className="flex justify-end">
         <Link
           href="/misas"
-          className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-full border border-borde bg-superficie
-                     text-sm font-semibold text-marca hover:border-marca/40 transition-colors
+          className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full text-sm font-medium text-texto-suave
+                     hover:text-texto hover:bg-superficie-2 transition-colors
                      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca/50"
         >
           <IconoIglesia className="w-4 h-4" />
@@ -82,9 +84,9 @@ export function IngresoCodigo({ aviso, onConfirmado }: Props) {
       </div>
       <div className="flex-1 flex items-center justify-center">
         <div className="max-w-sm w-full animate-fade-in">
-          <div className="text-center mb-8">
-            <div className="mb-5 flex justify-center">
-              <LogoCompleto className="h-28" />
+          <div className="text-center mb-8 group-has-[#codigo:focus]:mb-4">
+            <div className="mb-5 flex justify-center group-has-[#codigo:focus]:mb-2">
+              <LogoCompleto className="h-24 sm:h-28 transition-[height] duration-200 group-has-[#codigo:focus]:h-14 sm:group-has-[#codigo:focus]:h-28" />
             </div>
             <h1 className="text-2xl font-bold text-texto mb-2">Asistencia a Misa</h1>
             <p className="text-sm text-texto-suave">
@@ -94,12 +96,8 @@ export function IngresoCodigo({ aviso, onConfirmado }: Props) {
 
           <form onSubmit={verificar} className="tarjeta p-6">
             {mensajeError && (
-              <div
-                id="codigo-error"
-                role="alert"
-                className="mb-4 p-3 rounded-xl bg-error/10 border border-error/25 animate-fade-in-scale"
-              >
-                <p className="text-sm text-error text-center">{mensajeError}</p>
+              <div id="codigo-error" className="mb-4">
+                <Aviso tono="error">{mensajeError}</Aviso>
               </div>
             )}
 
@@ -118,7 +116,8 @@ export function IngresoCodigo({ aviso, onConfirmado }: Props) {
               autoCorrect="off"
               spellCheck={false}
               enterKeyHint="go"
-              placeholder="K7P2QM"
+              // Puntos y no un código de ejemplo: un ejemplo realista se confunde con el código de verdad
+              placeholder="······"
               aria-invalid={Boolean(error)}
               aria-describedby={mensajeError ? "codigo-error codigo-ayuda" : "codigo-ayuda"}
               className="w-full px-4 py-3 rounded-xl bg-superficie-2 border border-borde text-texto text-2xl text-center

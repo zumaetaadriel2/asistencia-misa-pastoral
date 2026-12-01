@@ -2,20 +2,14 @@
 
 import { useState } from "react";
 import { Plegable } from "@/components/ui/plegable";
-import type { EstadoSemana, SemanaAlumno } from "@/lib/alumno/identificar";
+import type { SemanaAlumno } from "@/lib/alumno/identificar";
 import type { ProgresoAlumno } from "@/lib/alumno/progreso";
-import { ESTADOS } from "@/lib/ui/estados";
 import { formatearFecha } from "@/lib/utils/timeHelpers";
+import { EtiquetaEstado } from "./etiqueta-estado";
 
 /** Semanas que se ven sin tocar "Ver todas" */
 const VISIBLES = 6;
 
-export function EtiquetaEstado({ estado }: { estado: EstadoSemana }) {
-  const { alumno, clases } = ESTADOS[estado];
-  return (
-    <span className={`inline-flex shrink-0 px-2.5 py-1 rounded-full border text-xs font-medium ${clases}`}>{alumno}</span>
-  );
-}
 
 /** Semanas anteriores con su estado y, si lo hay, el motivo. El conteo usa las reglas que ve su guía. */
 export function HistorialSemanas({ semanas, progreso }: { semanas: SemanaAlumno[]; progreso: ProgresoAlumno }) {
