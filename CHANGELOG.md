@@ -5,6 +5,22 @@ Todos los cambios importantes de Mi Misa PS (Asistencia Misa Pastoral) se anotan
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [2.9.0] - 2026-12-01
+
+### Añadido
+
+- **Misas cerca de ti**:
+  - filtro «¿Cuándo?» (Todas · Empiezan pronto · Sábado · Domingo); con «Empiezan pronto» las iglesias se ordenan por la misa que empieza antes;
+  - cada iglesia muestra «En 25 min» cuando su misa empieza pronto;
+  - «Mi parroquia»: con la estrella, una iglesia queda siempre primera (se guarda solo en el celular);
+  - funciona sin señal: muestra los últimos horarios guardados en el celular, con la fecha en que se guardaron.
+
+### Cambiado
+
+- La ayuda se abre dentro de la app: el staff la ve en el panel (menú «⋯» → «Ayuda»), sin salir del panel; los alumnos la tienen plegada al final de su pantalla.
+- Misas cerca de ti carga al instante con la última lista guardada y muestra esqueletos en vez de «Cargando…».
+- La política de privacidad menciona lo que «Misas cerca de ti» guarda en el celular.
+
 ## [2.8.0] - 2026-12-01
 
 ### Cambiado
