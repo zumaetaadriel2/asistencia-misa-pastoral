@@ -15,7 +15,11 @@ import { avisoFechaExif, avisoParecida, type Aviso } from "@/lib/staff/avisos";
 import { mensajeDe } from "@/lib/staff/errores";
 import { accionDeTecla, leerTecla } from "@/lib/staff/atajos";
 import { marcarConsejoVisto, useConsejoVisto } from "@/lib/staff/consejo";
-import { Boton, claseDeBoton, claseInput } from "@/components/ui/base";
+import { Boton, claseDeBoton } from "@/components/ui/base";
+import { AvisoFlotante } from "@/components/ui/aviso-flotante";
+import { Aviso as AvisoPagina, Esqueleto } from "@/components/ui/estados-carga";
+import { Select } from "@/components/ui/select";
+import { vibrar } from "@/lib/ui/vibrar";
 import { Metricas } from "@/components/dashboard/metricas";
 import { TarjetaRevision } from "@/components/dashboard/tarjeta-revision";
 import { ModalRechazo } from "@/components/dashboard/modal-rechazo";
@@ -159,6 +163,7 @@ export function PanelRevision({ perfil }: { perfil: PerfilStaff }) {
       setError(mensajeDe(e, "No se pudo validar."));
       return false;
     }
+    vibrar();
     quitarDeLaCola(item.asistencia_id);
     if (item.semana === perfil.semana_reciente) setValidadas((n) => (n ?? 0) + 1);
     setUltimaRevision({ item, accion: "validado" });
@@ -175,6 +180,7 @@ export function PanelRevision({ perfil }: { perfil: PerfilStaff }) {
       setRechazando(null);
       return;
     }
+    vibrar();
     quitarDeLaCola(item.asistencia_id);
     setRechazando(null);
     setUltimaRevision({ item, accion: "rechazado" });
@@ -234,11 +240,11 @@ export function PanelRevision({ perfil }: { perfil: PerfilStaff }) {
       {/* ── Herramientas ── */}
       <div className="flex gap-2 mb-5 animate-fade-in delay-100">
         {comunidades.length > 1 && (
-          <select
+          <Select
             value={filtroComunidad ?? ""}
             onChange={(e) => setFiltroComunidad(e.target.value ? Number(e.target.value) : null)}
             aria-label="Filtrar por comunidad"
-            className={`${claseInput} flex-1 min-w-0 cursor-pointer`}
+            className="flex-1 min-w-0"
           >
             <option value="">Todas mis comunidades</option>
             {comunidades.map(([id, nombre]) => (
@@ -246,29 +252,19 @@ export function PanelRevision({ perfil }: { perfil: PerfilStaff }) {
                 {nombre}
               </option>
             ))}
-          </select>
+          </Select>
         )}
-        <button
-          onClick={() => setVerResumen(true)}
-          disabled={!perfil.semana_reciente}
-          className="min-h-11 px-4 rounded-xl bg-exito/15 hover:bg-exito/25 border border-exito/25
-                     text-exito text-sm font-semibold transition-all disabled:opacity-30 whitespace-nowrap"
-        >
+        {/* Secundario: que no compita con «Validar» */}
+        <Boton variante="secundario" onClick={() => setVerResumen(true)} disabled={!perfil.semana_reciente} className="whitespace-nowrap">
           Resumen WhatsApp
-        </button>
+        </Boton>
       </div>
 
       {/* ── Error ── */}
       {error && (
-        <div
-          role="alert"
-          className="mb-4 pl-3 pr-1 py-1 rounded-xl bg-error/10 border border-error/25 flex items-center justify-between gap-2 animate-fade-in-scale"
-        >
-          <p className="text-sm text-error">{error}</p>
-          <button onClick={() => setError("")} className="min-h-11 px-3 text-error text-sm font-medium hover:underline">
-            Cerrar
-          </button>
-        </div>
+        <AvisoPagina tono="error" onCerrar={() => setError("")} className="mb-4">
+          {error}
+        </AvisoPagina>
       )}
 
       {/* ── Consejo de la primera vez ── */}
@@ -284,22 +280,16 @@ export function PanelRevision({ perfil }: { perfil: PerfilStaff }) {
         </div>
       )}
 
-      {/* ── Deshacer la última revisión (con barra del tiempo que queda) ── */}
+      {/* ── Deshacer la última revisión: flota abajo, con la barra del tiempo que queda ── */}
       {ultimaRevision && (
-        <div
-          role="status"
-          key={`${ultimaRevision.item.asistencia_id}-${ultimaRevision.accion}`}
-          className={`mb-4 rounded-xl border overflow-hidden animate-fade-in-scale ${
-            ultimaRevision.accion === "validado" ? "bg-exito/10 border-exito/25" : "bg-error/10 border-error/25"
-          }`}
-        >
+        <AvisoFlotante key={`${ultimaRevision.item.asistencia_id}-${ultimaRevision.accion}`}>
           <div className="pl-4 pr-1 py-1 flex items-center justify-between gap-3">
-            <p className={`text-sm truncate ${ultimaRevision.accion === "validado" ? "text-exito" : "text-error"}`}>
-              {ultimaRevision.accion === "validado" ? "Validada" : "Rechazada"}: {ultimaRevision.item.alumno}
+            <p className={`text-sm font-medium truncate ${ultimaRevision.accion === "validado" ? "text-exito" : "text-error"}`}>
+              {ultimaRevision.accion === "validado" ? "✓ Validada" : "✕ Rechazada"}: {ultimaRevision.item.alumno}
             </p>
             <button
               onClick={deshacer}
-              className="shrink-0 min-h-11 px-4 rounded-lg text-texto text-sm font-semibold hover:bg-superficie-2 transition-colors"
+              className="shrink-0 min-h-11 px-4 rounded-lg text-marca text-sm font-semibold hover:bg-superficie-2 transition-colors"
             >
               Deshacer
             </button>
@@ -310,15 +300,21 @@ export function PanelRevision({ perfil }: { perfil: PerfilStaff }) {
             }`}
             style={{ animationDuration: `${TIEMPO_DESHACER_MS}ms` }}
           />
-        </div>
+        </AvisoFlotante>
       )}
 
       {/* ── Zona de revisión ── */}
       <div className="flex-1 flex flex-col items-center justify-center">
         {cola === null ? (
-          <div role="status" className="text-center animate-fade-in">
-            <div className="w-10 h-10 mx-auto mb-3 rounded-full border-2 border-marca border-t-transparent animate-spin" />
-            <p className="text-sm text-texto-tenue">Cargando fotos…</p>
+          <div role="status" className="w-full max-w-sm mx-auto lg:max-w-none">
+            <span className="sr-only">Cargando fotos…</span>
+            <div className="tarjeta overflow-hidden">
+              <Esqueleto className="aspect-[3/4] lg:aspect-auto lg:h-96 w-full rounded-none" />
+              <div className="p-4 space-y-2">
+                <Esqueleto className="h-5 w-1/2" />
+                <Esqueleto className="h-3 w-1/3" />
+              </div>
+            </div>
           </div>
         ) : actual ? (
           <div className="w-full animate-fade-in-scale" key={actual.asistencia_id}>

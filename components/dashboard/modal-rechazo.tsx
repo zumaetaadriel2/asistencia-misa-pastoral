@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { MOTIVOS_RAPIDOS } from "@/lib/staff/motivos";
 import { Boton, claseInput } from "@/components/ui/base";
+import { ChipSeleccion } from "@/components/ui/chip";
 import { Modal } from "@/components/ui/modal";
 
 interface Props {
@@ -11,7 +13,8 @@ interface Props {
 }
 
 /**
- * Pide el motivo para rechazar una foto (el alumno lo verá en su historial).
+ * Pide el motivo para rechazar una foto (el alumno lo verá en su historial). Los motivos más
+ * comunes se eligen con un toque y se pueden editar: escribir en el celular es lento.
  * Renderízalo solo mientras se está rechazando.
  */
 export function ModalRechazo({ alumnoNombre, onCerrar, onConfirmar }: Props) {
@@ -31,22 +34,31 @@ export function ModalRechazo({ alumnoNombre, onCerrar, onConfirmar }: Props) {
       <p className="mt-1 text-sm text-texto-suave">{alumnoNombre}</p>
 
       <form onSubmit={confirmar} className="mt-4">
-        <label htmlFor="motivo-rechazo" className="block text-sm font-medium text-texto-suave mb-1.5">
+        <p id="motivos-rapidos" className="text-sm font-medium text-texto-suave mb-2">
           Motivo del rechazo <span className="text-error">*</span>
+        </p>
+        <div role="group" aria-labelledby="motivos-rapidos" className="flex flex-wrap gap-2 mb-3">
+          {MOTIVOS_RAPIDOS.map((m) => (
+            <ChipSeleccion key={m.corto} elegido={motivo === m.texto} onClick={() => setMotivo(m.texto)} disabled={enviando}>
+              {m.corto}
+            </ChipSeleccion>
+          ))}
+        </div>
+        <label htmlFor="motivo-rechazo" className="sr-only">
+          Motivo del rechazo
         </label>
         <textarea
           id="motivo-rechazo"
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
-          placeholder="Ej.: La foto está borrosa y no se ve que estés en la misa."
+          placeholder="Elige un motivo o escríbelo."
           rows={3}
           required
-          data-autofocus
           aria-describedby="motivo-rechazo-ayuda"
           className={`${claseInput} resize-none`}
         />
         <p id="motivo-rechazo-ayuda" className="mt-1 text-xs text-texto-tenue">
-          El alumno verá este motivo y podrá enviar otra foto hasta el miércoles.
+          El alumno verá este motivo y podrá enviar otra foto hasta el miércoles a las 11:59 p. m.
         </p>
 
         <div className="flex gap-3 mt-5">
@@ -54,14 +66,7 @@ export function ModalRechazo({ alumnoNombre, onCerrar, onConfirmar }: Props) {
             Cancelar
           </Boton>
           <Boton type="submit" variante="peligro" disabled={!motivo.trim() || enviando} className="flex-[2]">
-            {enviando ? (
-              <>
-                <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                Rechazando…
-              </>
-            ) : (
-              "Confirmar rechazo"
-            )}
+            {enviando ? "Rechazando…" : "Confirmar rechazo"}
           </Boton>
         </div>
       </form>
