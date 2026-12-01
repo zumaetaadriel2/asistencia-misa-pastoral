@@ -5,6 +5,16 @@ Todos los cambios importantes de Mi Misa PS (Asistencia Misa Pastoral) se anotan
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [2.5.0] - 2026-11-30
+
+### Añadido
+
+- Mi comunidad → Asistencia: al tocar una falta, además de justificarla, el guía puede marcar que el alumno **asistió sin foto** (por ejemplo, si sus padres no autorizan las fotos). La semana cuenta como asistencia, como una foto validada, y queda en el registro de cambios.
+
+### Corregido
+
+- El registro de cambios también anota las faltas justificadas de semanas que todavía no tenían registro.
+
 ## [2.4.0] - 2026-11-29
 
 ### Cambiado

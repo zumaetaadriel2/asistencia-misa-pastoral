@@ -100,3 +100,13 @@ export async function justificarFalta(alumnoId: number, semana: number, motivo: 
   });
   if (error) throw error;
 }
+
+/** El alumno fue a misa pero no hay foto (por ejemplo, sus padres no la autorizan): la semana queda validada */
+export async function marcarAsistenciaSinFoto(alumnoId: number, semana: number, nota: string): Promise<void> {
+  const { error } = await supabase.rpc("marcar_asistencia_sin_foto", {
+    p_alumno_id: alumnoId,
+    p_semana: semana,
+    p_nota: nota,
+  });
+  if (error) throw error;
+}

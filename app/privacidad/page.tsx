@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const CORREO = "pastoral@ps.edu.pe";
-const ACTUALIZADA = "29 de noviembre de 2026";
+const ACTUALIZADA = "30 de noviembre de 2026";
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -65,7 +65,7 @@ export default function PrivacidadPage() {
           <li>
             <strong className="text-texto">De cada alumno:</strong> su nombre, su comunidad y programa (Confirmación o
             Primera Comunión), su código personal, su asistencia a misa semana a semana, su asistencia a catequesis (y el
-            motivo cuando una falta se justifica) y las fotos de misa que sube.
+            motivo cuando una falta se justifica, o la nota del guía cuando asistió sin foto) y las fotos de misa que sube.
           </li>
           <li>
             <strong className="text-texto">De cada foto:</strong> la imagen reducida, la fecha en que se tomó y una
