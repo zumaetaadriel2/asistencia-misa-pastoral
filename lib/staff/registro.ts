@@ -98,6 +98,7 @@ function frasesDeCambios(fila: FilaRegistro, quien: string): string[] {
       const semana = texto(d.semana);
       const estado = cambio(d, "estado");
       if (estado?.despues === "justificada") frases.push(`Justificó la falta de ${quien} (semana ${semana})`);
+      else if (estado?.despues === "validado") frases.push(`Marcó que ${quien} asistió sin foto (semana ${semana})`);
       else if (estado?.antes === "justificada") frases.push(`Quitó la justificación de ${quien} (semana ${semana})`);
       if (cambio(d, "alumno_id")) frases.push(`Pasó la foto de ${texto(d.alumno_antes)} a ${quien} (semana ${semana})`);
       break;
@@ -132,6 +133,11 @@ export function describirAccion(fila: FilaRegistro): string {
       return alta ? `Creó la comunidad ${quien}` : `Borró la comunidad ${quien}`;
     case "ciclos":
       return alta ? `Creó el ciclo ${quien}` : `Borró el ciclo ${quien}`;
+    case "asistencias":
+      // Al crear la fila: justificar o marcar sin foto una semana que no tenía registro
+      return d.estado === "justificada"
+        ? `Justificó la falta de ${quien} (semana ${texto(d.semana_numero)})`
+        : `Marcó que ${quien} asistió sin foto (semana ${texto(d.semana_numero)})`;
     default:
       return `${alta ? "Agregó" : "Borró"} ${quien}`;
   }

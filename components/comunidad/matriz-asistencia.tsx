@@ -29,7 +29,7 @@ export function MatrizAsistencia({ alumnos, registros, semanas, onJustificar, on
     <div>
       <p className="mb-2 text-sm text-texto-suave">
         Toca una falta (<strong>F</strong>, <strong>✕</strong>, <strong>…</strong> o <strong>·</strong>) para
-        justificarla. Desliza la tabla hacia los lados para ver las semanas anteriores.
+        justificarla o marcar que asistió sin foto. Desliza la tabla hacia los lados para ver las semanas anteriores.
       </p>
 
       <div className="tarjeta overflow-x-auto">
@@ -95,7 +95,7 @@ export function MatrizAsistencia({ alumnos, registros, semanas, onJustificar, on
                         {sePuedeJustificar ? (
                           <button
                             onClick={() => onJustificar(alumno, semana)}
-                            title={`${titulo} (toca para justificar)`}
+                            title={`${titulo} (toca para justificar o marcar asistencia)`}
                             aria-label={`${alumno.nombre_completo}, ${titulo}. Justificar`}
                             className={`${CLASE_CELDA} ${celda.clases} hover:ring-2 hover:ring-info/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca/60`}
                           >

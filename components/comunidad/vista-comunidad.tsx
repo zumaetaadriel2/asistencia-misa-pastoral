@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   justificarFalta,
+  marcarAsistenciaSinFoto,
   obtenerAlumnos,
   obtenerMisComunidades,
   obtenerRegistros,
@@ -104,14 +105,16 @@ export function VistaComunidad({ perfil }: { perfil: PerfilStaff }) {
     }
   };
 
-  const confirmarJustificacion = async (motivo: string) => {
+  const guardarSemana = async (accion: "justificar" | "sin-foto", texto: string) => {
     if (!justificando) return;
+    const { alumno, semana } = justificando;
     try {
-      await justificarFalta(justificando.alumno.id, justificando.semana, motivo);
+      if (accion === "justificar") await justificarFalta(alumno.id, semana, texto);
+      else await marcarAsistenciaSinFoto(alumno.id, semana, texto);
       setJustificando(null);
       setRecargas((n) => n + 1);
     } catch (e) {
-      setError(mensajeDe(e, "No se pudo justificar."));
+      setError(mensajeDe(e, accion === "justificar" ? "No se pudo justificar." : "No se pudo marcar la asistencia."));
       setJustificando(null);
     }
   };
@@ -246,8 +249,15 @@ export function VistaComunidad({ perfil }: { perfil: PerfilStaff }) {
         <ModalJustificar
           alumno={justificando.alumno.nombre_completo}
           semana={justificando.semana}
+          // Una foto por revisar se valida en Revisión: aquí solo se puede justificar
+          permiteSinFoto={
+            listos?.registros.find(
+              (r) => r.alumno_id === justificando.alumno.id && r.semana_numero === justificando.semana
+            )?.estado !== "pendiente"
+          }
           onCerrar={() => setJustificando(null)}
-          onConfirmar={confirmarJustificacion}
+          onJustificar={(motivo) => guardarSemana("justificar", motivo)}
+          onSinFoto={(nota) => guardarSemana("sin-foto", nota)}
         />
       )}
 

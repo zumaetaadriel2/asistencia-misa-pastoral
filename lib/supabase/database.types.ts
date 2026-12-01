@@ -537,6 +537,9 @@ isOneToOne: false
               "alumno_id": number,"estado": Database["public"]['Enums']["estado_catequesis"],"motivo": string,"nombre_completo": string
             }[]
                            },
+"marcar_asistencia_sin_foto":
+{ Args: { "p_alumno_id": number,"p_nota"?: string,"p_semana": number }; Returns: number
+                           },
 "marcar_catequesis":
 { Args: { "p_alumno_id": number,"p_estado": Database["public"]['Enums']["estado_catequesis"],"p_motivo"?: string,"p_sesion_id": number }; Returns: undefined
                            },
