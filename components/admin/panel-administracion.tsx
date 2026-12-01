@@ -1,7 +1,8 @@
 "use client";
 
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { PerfilStaff } from "@/lib/staff/revision";
+import { claseElegido } from "@/components/ui/chip";
 import { SeccionAlumnos } from "./seccion-alumnos";
 import { SeccionCiclo } from "./seccion-ciclo";
 import { SeccionComunidades } from "./seccion-comunidades";
@@ -29,6 +30,11 @@ export function PanelAdministracion({ perfil }: { perfil: PerfilStaff }) {
   const [seccion, setSeccion] = useState<Seccion>("resumen");
   const pestanas = useRef<Partial<Record<Seccion, HTMLButtonElement | null>>>({});
 
+  // En el celular la barra se desliza: la pestaña elegida siempre queda a la vista
+  useEffect(() => {
+    pestanas.current[seccion]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [seccion]);
+
   const moverCon = (e: React.KeyboardEvent) => {
     const paso = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!paso) return;
@@ -41,7 +47,8 @@ export function PanelAdministracion({ perfil }: { perfil: PerfilStaff }) {
 
   return (
     <div className="flex-1 flex flex-col gap-4">
-      <div role="tablist" aria-label="Secciones de administración" onKeyDown={moverCon} className="flex gap-1.5 overflow-x-auto">
+      <div role="tablist" aria-label="Secciones de administración" onKeyDown={moverCon} className="flex gap-1.5 overflow-x-auto pr-6 md:pr-0 [mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] md:[mask-image:none]"
+      >
         {SECCIONES.map((s) => {
           const elegida = seccion === s.id;
           return (
@@ -57,9 +64,7 @@ export function PanelAdministracion({ perfil }: { perfil: PerfilStaff }) {
                 aria-controls={`seccion-${s.id}`}
                 tabIndex={elegida ? 0 : -1}
                 onClick={() => setSeccion(s.id)}
-                className={`min-h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-all ${
-                  elegida ? "bg-marca-solido text-white" : "bg-superficie-2 text-texto-suave hover:text-texto"
-                }`}
+                className={`min-h-11 px-4 rounded-full border text-sm whitespace-nowrap transition-colors ${claseElegido(elegida)}`}
               >
                 {s.texto}
               </button>
@@ -76,9 +81,9 @@ export function PanelAdministracion({ perfil }: { perfil: PerfilStaff }) {
           </>
         )}
         {seccion === "ciclo" && <SeccionCiclo />}
-        {seccion === "comunidades" && <SeccionComunidades />}
+        {seccion === "comunidades" && <SeccionComunidades onIrACiclo={() => setSeccion("ciclo")} />}
         {seccion === "staff" && <SeccionStaff perfil={perfil} />}
-        {seccion === "alumnos" && <SeccionAlumnos />}
+        {seccion === "alumnos" && <SeccionAlumnos onIrAComunidades={() => setSeccion("comunidades")} />}
         {seccion === "reportes" && <SeccionReportes perfil={perfil} />}
         {seccion === "misas" && <SeccionMisas />}
       </div>

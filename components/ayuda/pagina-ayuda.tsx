@@ -227,7 +227,7 @@ export function PaginaAyuda() {
               </>,
               <>
                 <strong className="text-texto print:text-black">El administrador te desactiva</strong> en Administración → Staff →
-                «Desactivar». Desde ese momento nadie puede entrar con tu cuenta, aunque la sesión siga abierta en ese celular.
+                «⋯» → «Desactivar». Desde ese momento nadie puede entrar con tu cuenta, aunque la sesión siga abierta en ese celular.
               </>,
               <>
                 <strong className="text-texto print:text-black">Cambia tu contraseña de Pastoral Digital</strong> desde otro

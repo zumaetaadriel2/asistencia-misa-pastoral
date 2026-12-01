@@ -9,6 +9,7 @@ import type { PerfilStaff } from "@/lib/staff/revision";
 import { Boton, claseDeBoton } from "@/components/ui/base";
 import { LogoOvalo } from "@/components/ui/logo";
 import { BotonAvisos } from "./boton-avisos";
+import { PantallaCarga } from "@/components/ui/pantalla-carga";
 
 interface Props {
   /** Texto fijo o según el perfil (p. ej. "Mi comunidad" para guías y "Asistencia" para admins) */
@@ -56,16 +57,6 @@ function etiquetaDe(perfil: PerfilStaff): string {
   return "Guía";
 }
 
-function Cargando() {
-  return (
-    <main className="flex-1 flex items-center justify-center">
-      <div role="status" className="text-center animate-fade-in">
-        <div className="w-10 h-10 mx-auto mb-3 rounded-full border-2 border-marca border-t-transparent animate-spin" />
-        <p className="text-sm text-texto-tenue">Cargando panel…</p>
-      </div>
-    </main>
-  );
-}
 
 function Aviso({ titulo, texto, accion }: { titulo: string; texto: string; accion: ReactNode }) {
   return (
@@ -102,7 +93,7 @@ export function MarcoStaff({ titulo, ancho = "angosto", soloAdmin = false, requi
     router.push("/login");
   };
 
-  if (sesion.estado === "cargando" || irACatequesis) return <Cargando />;
+  if (sesion.estado === "cargando" || irACatequesis) return <PantallaCarga texto="Cargando panel…" />;
 
   const botonSalir = <Boton onClick={salir}>Volver al inicio de sesión</Boton>;
 

@@ -10,7 +10,10 @@ import {
 } from "@/lib/staff/admin";
 import { mensajeDe } from "@/lib/staff/errores";
 import type { Programa } from "@/lib/staff/revision";
-import { Boton, Campo, Cargando, claseInput, Mensaje, Tarjeta, type MensajeAdmin } from "@/components/ui/base";
+import { Boton, Campo, claseInput, Mensaje, Tarjeta, type MensajeAdmin } from "@/components/ui/base";
+import { Chip } from "@/components/ui/chip";
+import { ErrorCarga, EsqueletoTarjeta, EstadoVacio } from "@/components/ui/estados-carga";
+import { Select } from "@/components/ui/select";
 import { useConfirmar } from "@/components/ui/confirmar";
 
 const PROGRAMAS: { valor: Programa; texto: string }[] = [
@@ -18,8 +21,10 @@ const PROGRAMAS: { valor: Programa; texto: string }[] = [
   { valor: "primera_comunion", texto: "Primera Comunión" },
 ];
 
-export function SeccionComunidades() {
+/** `onIrACiclo`: lleva a la pestaña Ciclo cuando todavía no hay uno activo */
+export function SeccionComunidades({ onIrACiclo }: { onIrACiclo?: () => void }) {
   const [datos, setDatos] = useState<{ ciclo: Ciclo | null; comunidades: Comunidad[] } | null>(null);
+  const [errorCarga, setErrorCarga] = useState("");
   const [recargas, setRecargas] = useState(0);
   const [mensaje, setMensaje] = useState<MensajeAdmin | null>(null);
   const [programa, setPrograma] = useState<Programa>("confirmacion");
@@ -34,16 +39,37 @@ export function SeccionComunidades() {
         if (!cancelado) setDatos(resultado);
       })
       .catch((e) => {
-        if (!cancelado) setMensaje({ tipo: "error", texto: mensajeDe(e, "No se pudieron cargar las comunidades.") });
+        if (!cancelado) setErrorCarga(mensajeDe(e, "No se pudieron cargar las comunidades."));
       });
     return () => {
       cancelado = true;
     };
   }, [recargas]);
 
-  if (!datos) return <Cargando />;
+  if (errorCarga) {
+    return (
+      <ErrorCarga
+        mensaje={errorCarga}
+        onReintentar={() => {
+          setErrorCarga("");
+          setRecargas((n) => n + 1);
+        }}
+      />
+    );
+  }
+  if (!datos) return <EsqueletoTarjeta lineas={5} />;
   const { ciclo, comunidades } = datos;
-  if (!ciclo) return <Mensaje mensaje={{ tipo: "error", texto: "No hay un ciclo activo. Créalo en la pestaña Ciclo." }} />;
+  if (!ciclo) {
+    return (
+      <div className="tarjeta">
+        <EstadoVacio
+          titulo="No hay un ciclo activo"
+          texto="Las comunidades se crean dentro de un ciclo. Crea o activa el del año primero."
+          accion={onIrACiclo && <Boton onClick={onIrACiclo}>Ir a Ciclo</Boton>}
+        />
+      </div>
+    );
+  }
 
   const crear = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,17 +117,13 @@ export function SeccionComunidades() {
       <Tarjeta titulo="Nueva comunidad" descripcion={`Se crea en el ${ciclo.nombre}.`}>
         <form onSubmit={crear} className="grid gap-3 sm:grid-cols-[12rem_1fr_auto] sm:items-end">
           <Campo etiqueta="Programa">
-            <select
-              value={programa}
-              onChange={(e) => setPrograma(e.target.value as Programa)}
-              className={`${claseInput} cursor-pointer`}
-            >
+            <Select value={programa} onChange={(e) => setPrograma(e.target.value as Programa)}>
               {PROGRAMAS.map((p) => (
                 <option key={p.valor} value={p.valor}>
                   {p.texto}
                 </option>
               ))}
-            </select>
+            </Select>
           </Campo>
           <Campo etiqueta="Nombre">
             <input
@@ -123,18 +145,15 @@ export function SeccionComunidades() {
         return (
           <Tarjeta key={p.valor} titulo={`${p.texto} (${delPrograma.length})`}>
             {delPrograma.length === 0 ? (
-              <p className="text-sm text-texto-tenue">Sin comunidades.</p>
+              <EstadoVacio titulo="Sin comunidades todavía" texto="Créala arriba, en «Nueva comunidad»." className="py-4" />
             ) : (
               <ul className="divide-y divide-borde">
                 {delPrograma.map((comunidad) => (
                   <li key={comunidad.id} className="py-2 flex items-center justify-between gap-2 text-sm">
-                    {comunidad.activa ? (
-                      <span className="text-texto">{comunidad.nombre}</span>
-                    ) : (
-                      <span className="text-texto-tenue">
-                        <span className="line-through">{comunidad.nombre}</span> (inactiva)
-                      </span>
-                    )}
+                    <span className="flex flex-wrap items-center gap-1.5 text-texto">
+                      {comunidad.nombre}
+                      {!comunidad.activa && <Chip>Inactiva</Chip>}
+                    </span>
                     <Boton variante="secundario" tamano="pequeno" onClick={() => alternar(comunidad)}>
                       {comunidad.activa ? "Desactivar" : "Activar"}
                     </Boton>

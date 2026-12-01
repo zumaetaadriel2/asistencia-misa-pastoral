@@ -5,6 +5,26 @@ Todos los cambios importantes de Mi Misa PS (Asistencia Misa Pastoral) se anotan
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [2.6.0] - 2026-12-01
+
+### Cambiado
+
+- Administración → Staff más limpio: cada persona muestra solo las comunidades donde está, como etiquetas «Guía» y «Catequista». Para cambiarlas, «Editar comunidades» abre una ventana con cada comunidad y la opción «— / Guía / Catequista». Hacer o quitar administrador y desactivar pasan al menú «⋯».
+- Agregar desde Pastoral Digital: filas más cortas, el buscador queda fijo arriba, un filtro «Por dar de alta / Todos» y un solo scroll.
+- Pantallas de carga con la forma del contenido (esqueletos) en vez de círculos girando, y una pantalla con el logo al abrir la app.
+- Mismo estilo en toda Administración para lo elegido, lo inactivo, los avisos y las listas vacías. Las listas vacías dicen qué hacer, por ejemplo «Ir a Ciclo».
+- Reportes avisa por qué los botones están desactivados cuando el ciclo todavía no tiene semanas.
+
+### Corregido
+
+- Si fallaba la carga de Staff, Comunidades, Ciclo o Alumnos, la pantalla se quedaba cargando para siempre. Ahora muestra el error con «Reintentar».
+- Los enlaces «Ver asistencia» del Resumen son más fáciles de tocar en el celular.
+- Los errores técnicos en inglés (servidor caído, sin conexión) ya no aparecen en pantalla: se muestra un mensaje claro en español. Los mensajes propios de la app se siguen mostrando.
+
+### Añadido
+
+- Páginas propias para un error inesperado (con «Reintentar») y para una dirección que no existe.
+
 ## [2.5.0] - 2026-11-30
 
 ### Añadido

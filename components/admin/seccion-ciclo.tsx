@@ -10,14 +10,20 @@ import {
   type Ciclo,
 } from "@/lib/staff/admin";
 import { mensajeDe } from "@/lib/staff/errores";
-import { Boton, Campo, Cargando, claseInput, Mensaje, Tarjeta, type MensajeAdmin } from "@/components/ui/base";
+import { Boton, Campo, claseInput, Mensaje, Tarjeta, type MensajeAdmin } from "@/components/ui/base";
+import { ErrorCarga, EsqueletoTarjeta, EstadoVacio } from "@/components/ui/estados-carga";
+import { SelectorSegmentado } from "@/components/ui/selector-segmentado";
 import { useConfirmar } from "@/components/ui/confirmar";
 
-const ESTADOS_FORMULARIO: { valor: boolean | null; texto: string; detalle: string }[] = [
-  { valor: null, texto: "Automático", detalle: "Sáb 7 p. m. → lun 11:59 p. m." },
-  { valor: true, texto: "Abierto", detalle: "Forzado (pruebas o excepciones)" },
-  { valor: false, texto: "Cerrado", detalle: "Forzado: esas semanas no se marcan faltas" },
+type ModoFormulario = "automatico" | "abierto" | "cerrado";
+
+const MODOS: { valor: ModoFormulario; texto: string; detalle: string; abierto: boolean | null }[] = [
+  { valor: "automatico", texto: "Automático", detalle: "Se abre el sábado a las 7 p. m. y se cierra el lunes a las 11:59 p. m.", abierto: null },
+  { valor: "abierto", texto: "Abierto", detalle: "Forzado abierto, para pruebas o una misa especial.", abierto: true },
+  { valor: "cerrado", texto: "Cerrado", detalle: "Forzado cerrado: esas semanas no se marcan faltas.", abierto: false },
 ];
+
+const modoDe = (abierto: boolean | null): ModoFormulario => (abierto === true ? "abierto" : abierto === false ? "cerrado" : "automatico");
 
 /** Datos del ciclo activo; se monta de nuevo (key) cuando cambia el ciclo */
 function FormularioCiclo({ ciclo, onGuardado }: { ciclo: Ciclo; onGuardado: (m: MensajeAdmin) => void }) {
@@ -61,6 +67,7 @@ function FormularioCiclo({ ciclo, onGuardado }: { ciclo: Ciclo; onGuardado: (m: 
 
 export function SeccionCiclo() {
   const [ciclos, setCiclos] = useState<Ciclo[] | null>(null);
+  const [errorCarga, setErrorCarga] = useState("");
   const [recargas, setRecargas] = useState(0);
   const [mensaje, setMensaje] = useState<MensajeAdmin | null>(null);
   const [nuevo, setNuevo] = useState({ nombre: "", anio: new Date().getFullYear() + 1, inicio: "", fin: "" });
@@ -75,7 +82,7 @@ export function SeccionCiclo() {
         if (!cancelado) setCiclos(lista);
       })
       .catch((e) => {
-        if (!cancelado) setMensaje({ tipo: "error", texto: mensajeDe(e, "No se pudieron cargar los ciclos.") });
+        if (!cancelado) setErrorCarga(mensajeDe(e, "No se pudieron cargar los ciclos."));
       });
     return () => {
       cancelado = true;
@@ -152,7 +159,18 @@ export function SeccionCiclo() {
     }
   };
 
-  if (!ciclos) return <Cargando />;
+  if (errorCarga) {
+    return (
+      <ErrorCarga
+        mensaje={errorCarga}
+        onReintentar={() => {
+          setErrorCarga("");
+          recargar();
+        }}
+      />
+    );
+  }
+  if (!ciclos) return <EsqueletoTarjeta lineas={4} />;
 
   return (
     <div className="space-y-4">
@@ -165,32 +183,26 @@ export function SeccionCiclo() {
           </Tarjeta>
 
           <Tarjeta titulo="Formulario de los alumnos" descripcion="Normalmente en automático. Forzarlo sirve para pruebas o una misa especial.">
-            <div className="grid gap-2 sm:grid-cols-3">
-              {ESTADOS_FORMULARIO.map((opcion) => {
-                const elegida = activo.abierto_manual === opcion.valor;
-                return (
-                  <button
-                    key={String(opcion.valor)}
-                    onClick={() => cambiarFormulario(opcion.valor)}
-                    disabled={ocupado === "formulario"}
-                    aria-pressed={elegida}
-                    className={`p-3 rounded-xl border-2 text-left transition-all disabled:opacity-60 ${
-                      elegida ? "bg-marca/15 border-marca text-texto" : "bg-superficie-2 border-borde text-texto-suave hover:text-texto"
-                    }`}
-                  >
-                    <span className="flex items-center justify-between gap-2 text-sm font-semibold">
-                      {opcion.texto}
-                      {elegida && <span className="text-xs font-semibold text-marca">✓ Actual</span>}
-                    </span>
-                    <span className="block text-xs text-texto-tenue">{opcion.detalle}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <SelectorSegmentado
+              opciones={MODOS}
+              valor={modoDe(activo.abierto_manual)}
+              onCambiar={(modo) => cambiarFormulario(MODOS.find((m) => m.valor === modo)!.abierto)}
+              etiqueta="Formulario de los alumnos"
+              deshabilitado={ocupado === "formulario"}
+              completo
+            />
+            <p aria-live="polite" className="mt-2 text-xs text-texto-tenue">
+              {MODOS.find((m) => m.valor === modoDe(activo.abierto_manual))!.detalle}
+            </p>
           </Tarjeta>
         </>
       ) : (
-        <Mensaje mensaje={{ tipo: "error", texto: "No hay un ciclo activo: crea uno y actívalo." }} />
+        <div className="tarjeta">
+          <EstadoVacio
+            titulo="Todavía no hay un ciclo activo"
+            texto="Créalo abajo en «Nuevo ciclo» y después actívalo en «Otros ciclos»."
+          />
+        </div>
       )}
 
       <Tarjeta titulo="Nuevo ciclo" descripcion="Para el año siguiente. Se crea inactivo.">
@@ -255,7 +267,7 @@ export function SeccionCiclo() {
                       onClick={() => copiar(ciclo)}
                       disabled={ocupado !== null}
                     >
-                      {ocupado === `copiar-${ciclo.id}` ? "Copiando…" : "Copiar comunidades del ciclo activo"}
+                      {ocupado === `copiar-${ciclo.id}` ? "Copiando…" : `Traer comunidades de ${activo.nombre}`}
                     </Boton>
                   )}
                   <Boton variante="secundario" tamano="pequeno" onClick={() => activar(ciclo)} disabled={ocupado !== null}>
