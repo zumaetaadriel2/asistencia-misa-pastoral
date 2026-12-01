@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Misa } from "./horarios";
-import { marcarMisas, momentoEnLima } from "./proxima";
+import { coincideCuando, marcarMisas, minutosHastaProxima, momentoEnLima, textoFaltan } from "./proxima";
 
 const misas: Misa[] = [
   { dia: 7, hora: "11:00" },
@@ -42,5 +42,48 @@ describe("marcarMisas", () => {
 
   it("una misa que empieza justo ahora ya cuenta como pasada", () => {
     expect(resumen("2026-10-24T19:00:00-05:00")).toBe("S17-pasada S19-pasada D08-proxima D11");
+  });
+});
+
+describe("filtro «¿Cuándo?»", () => {
+  const misas = [
+    { dia: 6 as const, hora: "19:00" },
+    { dia: 7 as const, hora: "08:00" },
+    { dia: 7 as const, hora: "11:00" },
+  ];
+  // Fechas en hora de Lima (UTC-5)
+  const sabado1830 = new Date("2026-12-05T18:30:00-05:00");
+  const domingo0930 = new Date("2026-12-06T09:30:00-05:00");
+  const martes = new Date("2026-12-01T12:00:00-05:00");
+
+  it("minutosHastaProxima cuenta hasta la misa que sigue", () => {
+    expect(minutosHastaProxima(misas, sabado1830)).toBe(30);
+    expect(minutosHastaProxima(misas, domingo0930)).toBe(90);
+  });
+
+  it("si ya empezaron todas, cuenta hasta el fin de semana siguiente", () => {
+    const domingoNoche = new Date("2026-12-06T20:00:00-05:00");
+    expect(minutosHastaProxima(misas, domingoNoche)).toBe(6 * 1440 - 60);
+  });
+
+  it("una misa que empieza justo ahora ya no cuenta", () => {
+    expect(minutosHastaProxima(misas, new Date("2026-12-05T19:00:00-05:00"))).toBe(13 * 60);
+  });
+
+  it("«Empiezan pronto» solo con una misa en las próximas 2 horas", () => {
+    expect(coincideCuando(misas, "pronto", sabado1830)).toBe(true);
+    expect(coincideCuando(misas, "pronto", martes)).toBe(false);
+  });
+
+  it("sábado y domingo filtran por las misas de ese día", () => {
+    expect(coincideCuando([{ dia: 7, hora: "08:00" }], "sabado", martes)).toBe(false);
+    expect(coincideCuando([{ dia: 7, hora: "08:00" }], "domingo", martes)).toBe(true);
+    expect(coincideCuando([], "todas", martes)).toBe(true);
+  });
+
+  it("textoFaltan en minutos u horas", () => {
+    expect(textoFaltan(25)).toBe("En 25 min");
+    expect(textoFaltan(60)).toBe("En 1 h");
+    expect(textoFaltan(95)).toBe("En 1 h 35 min");
   });
 });

@@ -189,7 +189,7 @@ export function MarcoStaff({ titulo, ancho = "angosto", soloAdmin = false, requi
           <MenuAcciones
             etiqueta="Más opciones"
             acciones={[
-              { texto: "Ayuda para guías", onElegir: () => router.push("/ayuda#guias") },
+              { texto: "Ayuda", onElegir: () => router.push("/dashboard/ayuda") },
               { texto: "Salir", onElegir: salir, peligro: true },
             ]}
           />

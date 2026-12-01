@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const CORREO = "pastoral@ps.edu.pe";
-const ACTUALIZADA = "30 de noviembre de 2026";
+const ACTUALIZADA = "1 de diciembre de 2026";
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -138,7 +138,8 @@ export default function PrivacidadPage() {
       <Seccion titulo="En tu celular">
         <p>
           La app no usa cookies de publicidad ni de analítica. Tu celular solo recuerda el código del alumno (para no
-          pedirlo cada vez), si ya viste los consejos de la app y, si eres del equipo, tu sesión. Si se cae la señal al
+          pedirlo cada vez), si ya viste los consejos de la app, si eres del equipo, tu sesión y, en «Misas cerca de ti»,
+          la parroquia que marques como tuya y una copia de los horarios (que son públicos) para verlos sin señal. Si se cae la señal al
           enviar la foto, la foto queda guardada en tu celular para enviarla después: se borra al enviarla, al elegir
           otra, al cambiar de alumno o, a más tardar, a los 5 días. Los avisos solo se activan si tú lo pides, y puedes
           quitarlos cuando quieras.

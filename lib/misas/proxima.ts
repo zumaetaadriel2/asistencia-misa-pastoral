@@ -48,3 +48,50 @@ export function marcarMisas(misas: Misa[], ahora: Date): MisaMarcada[] {
       return { ...m, pasada, proxima };
     });
 }
+
+// ---------------------------------------------
+// Filtro «¿Cuándo?» de /misas
+// ---------------------------------------------
+
+export type Cuando = "todas" | "sabado" | "domingo" | "pronto";
+
+/** «Empiezan pronto»: la próxima misa empieza dentro de este rato */
+export const MINUTOS_PRONTO = 120;
+
+const MINUTOS_SEMANA = 7 * 24 * 60;
+const aMinutos = (hora: string) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5));
+
+/**
+ * Minutos que faltan para la próxima misa de la iglesia, en hora de Lima. Una misa que ya
+ * empezó cuenta para la semana siguiente (igual que marcarMisas). null si no tiene misas.
+ */
+export function minutosHastaProxima(misas: Misa[], ahora: Date): number | null {
+  const { dia, hora } = momentoEnLima(ahora);
+  const actual = (dia - 1) * 1440 + aMinutos(hora);
+  let menor: number | null = null;
+  for (const m of misas) {
+    let faltan = (m.dia - 1) * 1440 + aMinutos(m.hora) - actual;
+    if (faltan <= 0) faltan += MINUTOS_SEMANA;
+    if (menor === null || faltan < menor) menor = faltan;
+  }
+  return menor;
+}
+
+/** ¿La iglesia entra en el filtro elegido? */
+export function coincideCuando(misas: Misa[], cuando: Cuando, ahora: Date): boolean {
+  if (cuando === "sabado") return misas.some((m) => m.dia === 6);
+  if (cuando === "domingo") return misas.some((m) => m.dia === 7);
+  if (cuando === "pronto") {
+    const faltan = minutosHastaProxima(misas, ahora);
+    return faltan !== null && faltan <= MINUTOS_PRONTO;
+  }
+  return true;
+}
+
+/** «En 25 min», «En 1 h 10 min» */
+export function textoFaltan(minutos: number): string {
+  if (minutos < 60) return `En ${minutos} min`;
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  return resto ? `En ${horas} h ${resto} min` : `En ${horas} h`;
+}
