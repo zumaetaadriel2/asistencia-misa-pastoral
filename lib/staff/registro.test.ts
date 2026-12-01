@@ -64,6 +64,19 @@ describe("describirAccion", () => {
     );
   });
 
+  it("describe la asistencia sin foto, al crear la fila o al cambiar una falta", () => {
+    const base = { tabla: "asistencias", objeto: "Ana Prueba" };
+    expect(describirAccion(fila({ ...base, accion: "INSERT", detalle: { estado: "validado", semana_numero: 4, semana: 4 } }))).toBe(
+      "Marcó que Ana Prueba asistió sin foto (semana 4)"
+    );
+    expect(describirAccion(fila({ ...base, accion: "INSERT", detalle: { estado: "justificada", semana_numero: 4 } }))).toBe(
+      "Justificó la falta de Ana Prueba (semana 4)"
+    );
+    expect(describirAccion(fila({ ...base, detalle: { estado: cambio("inasistencia", "validado"), semana: 5 } }))).toBe(
+      "Marcó que Ana Prueba asistió sin foto (semana 5)"
+    );
+  });
+
   it("junta varios cambios y tiene un texto para lo que no conoce", () => {
     expect(describirAccion(fila({ detalle: { activo: cambio(false, true), rol: cambio("guia", "admin") } }))).toBe(
       "Reactivó a Guía Dos; Cambió el rol de Guía Dos a administrador"

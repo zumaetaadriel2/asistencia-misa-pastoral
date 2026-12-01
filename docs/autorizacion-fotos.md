@@ -1,6 +1,6 @@
 # Autorización para el registro de asistencia a misa con foto
 
-> Modelo para que la pastoral lo imprima o lo pase a un formulario del colegio. Lo firma el padre, madre o apoderado al inicio de la catequesis, y lo guarda el colegio (fuera de la app). Antes de usarlo, conviene que lo revise quien vea lo legal en el colegio.
+> Modelo para que la pastoral lo imprima o lo pase a un formulario del colegio. Listo para imprimir en una hoja A4: [autorizacion-fotos.docx](autorizacion-fotos.docx) (para editar) y [autorizacion-fotos.pdf](autorizacion-fotos.pdf). Si cambias este texto, actualiza también esos archivos. Lo firma el padre, madre o apoderado al inicio de la catequesis, y lo guarda el colegio (fuera de la app). Antes de usarlo, conviene que lo revise quien vea lo legal en el colegio.
 
 ---
 
@@ -20,7 +20,7 @@ Yo, ______________________________________ (nombre del padre, madre o apoderado)
 
 **6. Mis derechos.** Puedo **retirar esta autorización** o pedir que se **corrijan o eliminen** los datos y las fotos de mi hijo(a) en cualquier momento, escribiendo a **pastoral@ps.edu.pe**. Retirarla no tiene ninguna consecuencia para su catequesis.
 
-**7. Si no autorizo.** Mi hijo(a) no subirá fotos, y su guía registrará su asistencia a misa de otra forma, acordada con la pastoral.
+**7. Si no autorizo.** Mi hijo(a) no subirá fotos: su guía comprobará su asistencia a misa de otra forma, acordada con la pastoral, y la marcará en la app como «asistió sin foto».
 
 Marque una opción:
 

@@ -192,6 +192,10 @@ export function PaginaAyuda() {
                 "En Mi comunidad → Asistencia está cada alumno semana por semana, con su porcentaje.",
               ],
               ["Justificar una falta", "Toca la semana del alumno en Asistencia y escribe el motivo."],
+              [
+                "Un alumno fue a misa pero no tiene foto",
+                "Por ejemplo, si sus padres no autorizan las fotos: toca esa semana en Asistencia y elige «Asistió sin foto». Cuenta como asistencia.",
+              ],
               ["Mandar el resumen al grupo", "En Revisión, «Resumen WhatsApp» arma el mensaje con quién envió y quién falta."],
               ["Que me avisen de las fotos", "Toca la campana de arriba: te avisa los lunes a las 8 p. m. si tienes fotos por revisar."],
               ["Códigos y Excel", "En Asistencia: «Imprimir códigos» para repartirlos y «Descargar Excel» para el reporte."],

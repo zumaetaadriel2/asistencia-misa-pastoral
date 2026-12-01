@@ -121,7 +121,8 @@ describe("parsearCeldasIglesias (plantilla con Sábado y Domingo)", () => {
   });
 });
 
-describe("el Excel de iglesias", () => {
+// ExcelJS es lento la primera vez que se carga: con la máquina ocupada, 5 s no siempre alcanzan
+describe("el Excel de iglesias", { timeout: 20_000 }, () => {
   it("la plantilla trae la hoja Iglesias, la de ayuda y una fila de ejemplo que no se importa", async () => {
     const tablas = plantillaIglesias();
     expect(tablas.map((t) => t.nombre)).toEqual([HOJA_IGLESIAS, "Cómo llenar"]);
