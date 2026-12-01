@@ -5,6 +5,20 @@ Todos los cambios importantes de Mi Misa PS (Asistencia Misa Pastoral) se anotan
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [2.8.0] - 2026-12-01
+
+### Cambiado
+
+- **Pantalla del código**:
+  - el logo se achica mientras se escribe, para que el teclado no tape el campo;
+  - el campo muestra puntos en vez de un código de ejemplo que se podía confundir con uno de verdad;
+  - «Misas cerca» queda como enlace secundario.
+- **Envío de la foto**, un paso a la vez: primero un botón grande «Tomar o elegir foto». «Enviar foto» aparece recién cuando hay una foto, en vez de un botón apagado.
+- **Pantalla de «¡Foto enviada!»** más breve: la semana, su estado y hasta cuándo se puede reenviar.
+- **«No soy yo»** pasa a ser un enlace discreto.
+- **Textos de los recordatorios** más cortos.
+- **Etiquetas de estado** con el mismo estilo en el historial, la catequesis y la pantalla de éxito.
+
 ## [2.7.0] - 2026-12-01
 
 ### Cambiado

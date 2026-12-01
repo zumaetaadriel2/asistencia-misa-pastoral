@@ -34,7 +34,7 @@ export function Recordatorios({ codigo }: { codigo: string }) {
         {estado === "activados" && (
           <div className="flex items-start justify-between gap-3">
             <p className="text-sm text-exito">
-              Avisos activados: el sábado a las 7 p. m.; el domingo y el lunes, si te falta la foto; y si rechazan tu foto.
+              Te avisaremos el sábado, si te falta la foto y si la rechazan.
             </p>
             <Boton variante="fantasma" tamano="pequeno" onClick={desactivar} disabled={ocupado} className="shrink-0">
               Desactivar
@@ -74,7 +74,7 @@ export function Recordatorios({ codigo }: { codigo: string }) {
           </svg>
           Agregar al calendario
         </a>
-        <p className="text-xs text-texto-tenue">El calendario te recuerda cada sábado a las 7 p. m., cuando ya puedes subir tu foto.</p>
+        <p className="text-xs text-texto-tenue">Te recuerda cada sábado a las 7 p. m., cuando ya puedes subir tu foto.</p>
       </div>
     </Plegable>
   );

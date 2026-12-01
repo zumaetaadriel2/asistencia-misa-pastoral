@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { Boton } from "@/components/ui/base";
 import { useConfirmar } from "@/components/ui/confirmar";
 import { useEnfocarAlAparecer } from "@/components/ui/enfoque";
 import { IconoIglesia } from "@/components/ui/icono-iglesia";
@@ -15,7 +14,8 @@ import { formatearDiaHora, formatearFecha } from "@/lib/utils/timeHelpers";
 import { EnvioFoto } from "./envio-foto";
 import { FormularioCerrado } from "./formulario-cerrado";
 import { EnlacesPie } from "@/components/pwa/enlaces-pie";
-import { EtiquetaEstado, HistorialSemanas } from "./historial-semanas";
+import { EtiquetaEstado } from "./etiqueta-estado";
+import { HistorialSemanas } from "./historial-semanas";
 import { Recordatorios } from "./recordatorios";
 import { LineaProgreso } from "./linea-progreso";
 import { TuCatequesis } from "./tu-catequesis";
@@ -71,9 +71,14 @@ export function PanelAlumno({ datos, codigo, onCambiarCodigo, onActualizar, onEn
             <LineaProgreso progreso={progreso} />
           </div>
         </div>
-        <Boton variante="secundario" tamano="pequeno" onClick={noSoyYo}>
+        {/* Enlace discreto: no es una acción frecuente y no debe competir con el saludo */}
+        <button
+          type="button"
+          onClick={noSoyYo}
+          className="shrink-0 min-h-11 px-2 text-xs text-texto-tenue hover:text-texto underline underline-offset-4"
+        >
           No soy yo
-        </Boton>
+        </button>
       </header>
 
       {/* ── Semana actual ── */}

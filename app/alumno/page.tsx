@@ -15,7 +15,6 @@ import { EsqueletoPanelAlumno } from "@/components/alumno/esqueleto-panel";
 import { Boton } from "@/components/ui/base";
 import { PantallaCarga } from "@/components/ui/pantalla-carga";
 
-
 export default function AlumnoPage() {
   const codigo = useCodigoGuardado();
 
@@ -69,8 +68,6 @@ export default function AlumnoPage() {
   if (enviado) {
     return (
       <PantallaExito
-        alumnoNombre={enviado.datos.alumno.nombre_corto}
-        comunidadNombre={enviado.datos.alumno.comunidad}
         semana={enviado.semana}
         cierreReenvio={enviado.datos.formulario.cierre_reenvio}
         onVolver={() => {

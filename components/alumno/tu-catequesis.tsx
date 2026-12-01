@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Plegable } from "@/components/ui/plegable";
 import type { SesionAlumno } from "@/lib/alumno/identificar";
-import { ESTADOS_CATEQUESIS } from "@/lib/ui/estados";
 import { formatearFecha } from "@/lib/utils/timeHelpers";
+import { EtiquetaCatequesis } from "./etiqueta-estado";
 
 /** Sesiones que se ven sin tocar "Ver todas" */
 const VISIBLES = 5;
@@ -23,7 +23,6 @@ export function TuCatequesis({ sesiones }: { sesiones: SesionAlumno[] }) {
     <Plegable titulo="Tu catequesis" resumen={cuentan > 0 ? `Asististe a ${asistio} de ${cuentan}` : undefined}>
       <ul className="divide-y divide-borde">
         {mostradas.map((s, i) => {
-          const { texto, clases } = ESTADOS_CATEQUESIS[s.estado];
           return (
             <li key={`${s.fecha}-${s.titulo}-${i}`} className="flex items-start justify-between gap-3 py-2.5">
               <div className="min-w-0">
@@ -35,9 +34,7 @@ export function TuCatequesis({ sesiones }: { sesiones: SesionAlumno[] }) {
                   <p className="text-xs text-texto-suave mt-0.5">Motivo: {s.motivo}</p>
                 )}
               </div>
-              <span className={`inline-flex shrink-0 px-2.5 py-1 rounded-full border text-xs font-medium ${clases}`}>
-                {texto}
-              </span>
+              <EtiquetaCatequesis estado={s.estado} />
             </li>
           );
         })}
