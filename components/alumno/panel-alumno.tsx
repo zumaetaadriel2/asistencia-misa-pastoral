@@ -14,6 +14,8 @@ import { formatearDiaHora, formatearFecha } from "@/lib/utils/timeHelpers";
 import { EnvioFoto } from "./envio-foto";
 import { FormularioCerrado } from "./formulario-cerrado";
 import { EnlacesPie } from "@/components/pwa/enlaces-pie";
+import { ContenidoAlumnos } from "@/components/ayuda/pagina-ayuda";
+import { Plegable } from "@/components/ui/plegable";
 import { EtiquetaEstado } from "./etiqueta-estado";
 import { HistorialSemanas } from "./historial-semanas";
 import { Recordatorios } from "./recordatorios";
@@ -137,8 +139,14 @@ export function PanelAlumno({ datos, codigo, onCambiarCodigo, onActualizar, onEn
       <HistorialSemanas semanas={anteriores} progreso={progreso} />
       <TuCatequesis sesiones={catequesis} />
       <Recordatorios codigo={codigo} />
+      {/* La ayuda dentro de su pantalla: sin salir a /ayuda ni perder el panel */}
+      <Plegable titulo="Ayuda" resumen="Cómo funciona">
+        <div className="space-y-5">
+          <ContenidoAlumnos />
+        </div>
+      </Plegable>
 
-      <EnlacesPie />
+      <EnlacesPie sinAyuda />
 
       {dialogoConfirmar}
     </main>
