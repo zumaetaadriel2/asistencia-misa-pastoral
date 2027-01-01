@@ -5,6 +5,22 @@ Todos los cambios importantes de Mi Misa PS (Asistencia Misa Pastoral) se anotan
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
 [versionado semántico](https://semver.org/lang/es/).
 
+## [2.10.0] - 2026-12-31
+
+### Añadido
+
+- **QR en las tarjetas de códigos**: al escanearlo con la cámara, la app se abre con el código ya puesto y solo hay que tocar «Continuar». Evita los códigos mal escritos, que pueden bloquear 15 minutos el WiFi del colegio. El código no llega al servidor al abrir el enlace ni queda en la dirección.
+- **Plan de emergencia** (`docs/plan-de-emergencia.md`): qué hacer si falla la app, Supabase, Cloudflare o Pastoral Digital, cómo frenar el cierre del jueves, volver a la versión anterior y restaurar un respaldo.
+- Ayuda: qué hacer el día que se reparten los códigos y cuando la app no funciona.
+
+### Cambiado
+
+- El aviso de demasiados intentos sugiere usar los datos móviles si se está en el WiFi del colegio.
+
+### Corregido
+
+- **Restauración del respaldo**: los pasos de antes recuperaban los datos, pero no las 7 tareas automáticas (cierre del jueves y avisos). Los pasos nuevos se ensayaron completos, y el respaldo semanal incluye `datos-app.sql`, el archivo que usan.
+
 ## [2.9.0] - 2026-12-01
 
 ### Añadido

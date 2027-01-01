@@ -122,8 +122,9 @@ export function ContenidoAlumnos() {
               . No hace falta la tienda de apps.
             </>,
             <>
-              <strong className="text-texto print:text-black">Entra con tu código</strong>, el de 6 letras y números que te dio tu
-              guía. La app lo recuerda en tu celular.
+              <strong className="text-texto print:text-black">Entra con tu código:</strong> escanea con la cámara el QR de tu
+              tarjeta o escribe las 6 letras y números. La app lo recuerda en tu celular; en iPhone, al abrir la app instalada te
+              lo pide una vez más.
             </>,
             <>
               <strong className="text-texto print:text-black">Toma la foto en la misa:</strong> que se vea tu rostro y que estás
@@ -146,6 +147,10 @@ export function ContenidoAlumnos() {
         <Preguntas
           preguntas={[
             ["Perdí mi código", "Pídeselo a tu guía: puede darte el mismo o uno nuevo."],
+            [
+              "Escaneé mi tarjeta y sale otra persona",
+              "En ese celular ya estaba el código de alguien más, por ejemplo de tu hermano. Toca «No soy yo» y vuelve a escanear tu tarjeta.",
+            ],
             ["No pude ir a misa", "Avísale a tu guía. Si hubo un motivo, puede justificar tu falta."],
             [
               "No sé a qué misa ir",
@@ -227,7 +232,15 @@ export function ContenidoGuias() {
             ["Que me avisen de las fotos", "Toca la campana de arriba: te avisa los lunes a las 8 p. m. si tienes fotos por revisar."],
             [
               "Códigos y Excel",
-              "En Asistencia, el botón «⋯» tiene «Imprimir códigos» y «Descargar Excel». Para dar un código nuevo, toca el nombre del alumno.",
+              "En Asistencia, el botón «⋯» tiene «Imprimir códigos» (tarjetas con un QR que abre la app con el código puesto) y «Descargar Excel». Para dar un código nuevo, toca el nombre del alumno.",
+            ],
+            [
+              "El día que repartas los códigos",
+              "Pide que escaneen el QR en vez de escribir el código. Si muchos lo escriben mal en el mismo WiFi, la app deja de aceptar códigos ahí por 15 minutos: con datos móviles siguen entrando.",
+            ],
+            [
+              "La app no funciona",
+              "Pide a tus alumnos que tomen la foto igual y la guarden, y avisa al administrador. Si no llegaron a enviarla, márcalos con «Asistió sin foto».",
             ],
             [
               "Pasar lista en catequesis",

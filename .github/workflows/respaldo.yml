@@ -38,13 +38,15 @@ jobs:
         run: |
           supabase db dump --db-url "$SUPABASE_DB_URL" -f esquema.sql
           supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -f datos.sql
+          # Solo las tablas de la app: es el que se carga al restaurar (docs/plan-de-emergencia.md)
+          supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy --schema public -f datos-app.sql
 
       - name: Comprimir y cifrar
         run: |
-          tar czf respaldo.tar.gz esquema.sql datos.sql
+          tar czf respaldo.tar.gz esquema.sql datos.sql datos-app.sql
           gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 \
             --passphrase "$RESPALDO_CLAVE" --output respaldo.tar.gz.gpg respaldo.tar.gz
-          rm esquema.sql datos.sql respaldo.tar.gz
+          rm esquema.sql datos.sql datos-app.sql respaldo.tar.gz
 
       - name: Subir a R2
         run: |
