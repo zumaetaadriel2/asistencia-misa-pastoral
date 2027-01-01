@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { esCodigoValido, LARGO_CODIGO, normalizarCodigo } from "@/lib/alumno/codigo";
+import { codigoDelEnlace, limpiarEnlace } from "@/lib/alumno/enlace-codigo";
 import {
   identificarAlumno,
   NOMBRE_PROGRAMA,
@@ -27,10 +28,28 @@ interface Props {
  * "¿Eres Ana P.?" para atrapar códigos mal escritos que caen en otro alumno.
  */
 export function IngresoCodigo({ aviso, onConfirmado }: Props) {
-  const [texto, setTexto] = useState("");
+  // Al escanear el QR de la tarjeta, el código llega en la dirección. Se puede leer aquí porque esta
+  // pantalla nunca se dibuja en el servidor (AlumnoPage espera a saber si hay un código guardado)
+  const [codigoDelQr, setCodigoDelQr] = useState(() => codigoDelEnlace(window.location.hash));
+  const [texto, setTexto] = useState(codigoDelQr ?? "");
   const [verificando, setVerificando] = useState(false);
   const [error, setError] = useState("");
   const [candidato, setCandidato] = useState<{ codigo: string; datos: AlumnoIdentificado } | null>(null);
+
+  // Si la app ya estaba abierta en esta pantalla, el QR solo cambia lo que va después de `#`
+  useEffect(() => {
+    const alCambiar = () => {
+      const codigo = codigoDelEnlace(window.location.hash);
+      if (!codigo) return;
+      setCodigoDelQr(codigo);
+      setTexto(codigo);
+      setError("");
+      setCandidato(null);
+      limpiarEnlace();
+    };
+    window.addEventListener("hashchange", alCambiar);
+    return () => window.removeEventListener("hashchange", alCambiar);
+  }, []);
 
   const verificar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,7 +109,9 @@ export function IngresoCodigo({ aviso, onConfirmado }: Props) {
             </div>
             <h1 className="text-2xl font-bold text-texto mb-2">Asistencia a Misa</h1>
             <p className="text-sm text-texto-suave">
-              Escribe el código personal que te dio tu guía. Solo lo pedimos la primera vez.
+              {codigoDelQr && texto === codigoDelQr
+                ? "Ya pusimos el código de tu tarjeta. Toca «Continuar»."
+                : "Escribe el código personal que te dio tu guía. Solo lo pedimos la primera vez."}
             </p>
           </div>
 
@@ -110,7 +131,8 @@ export function IngresoCodigo({ aviso, onConfirmado }: Props) {
               value={texto}
               onChange={(e) => setTexto(e.target.value.toUpperCase())}
               maxLength={8}
-              autoFocus
+              // Con el código del QR ya puesto no hace falta el teclado, que taparía «Continuar»
+              autoFocus={!codigoDelQr}
               autoComplete="off"
               autoCapitalize="characters"
               autoCorrect="off"

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { guardarCodigo, useCodigoGuardado } from "@/lib/alumno/codigo";
+import { limpiarEnlace } from "@/lib/alumno/enlace-codigo";
 import {
   identificarAlumno,
   type AlumnoIdentificado,
@@ -44,6 +45,13 @@ export default function AlumnoPage() {
       cancelado = true;
     };
   }, [codigo, clave]);
+
+  // El código del QR ya lo leyó IngresoCodigo al montarse. Si en este celular ya había otro
+  // guardado, se queda el guardado: así escanear una tarjeta ajena no borra una foto sin enviar
+  const seSabeSiHayCodigo = codigo !== undefined;
+  useEffect(() => {
+    if (seSabeSiHayCodigo) limpiarEnlace();
+  }, [seSabeSiHayCodigo]);
 
   const actualizar = useCallback(() => setRecargas((n) => n + 1), []);
 

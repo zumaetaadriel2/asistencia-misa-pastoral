@@ -118,13 +118,6 @@ Todas las cuentas van a nombre de la pastoral salvo GitHub y Vercel.
 
 Ver [docs/respuesta-incidentes.md](docs/respuesta-incidentes.md): avisar, cortar el acceso, rotar claves, revisar el registro de cambios y avisar a quien corresponde.
 
-### Restaurar un respaldo
+### Si algo deja de funcionar
 
-Descarga el archivo de `asistencia-respaldos`, descífralo con la clave guardada por la pastoral y cárgalo en un proyecto vacío:
-
-```bash
-gpg --decrypt AAAA-MM-DD.tar.gz.gpg > respaldo.tar.gz
-tar xzf respaldo.tar.gz
-psql "<cadena-de-conexión>" -f esquema.sql
-psql "<cadena-de-conexión>" -f datos.sql
-```
+Ver [docs/plan-de-emergencia.md](docs/plan-de-emergencia.md): qué hacer si se cae la app, Supabase, Cloudflare o Pastoral Digital, cómo volver a la versión anterior y cómo restaurar un respaldo paso a paso.
